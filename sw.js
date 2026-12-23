@@ -1,6 +1,6 @@
 // Mochi & Merge 離線快取
 // 之後更新遊戲內容時，把 VERSION 數字加 1，玩家下次打開就會拿到新版
-const VERSION='mochi-merge-v1';
+const VERSION='mochi-merge-v2';
 const PRECACHE=[
   './',
   'index.html',
