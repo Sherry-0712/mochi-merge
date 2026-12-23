@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi & Merge</title>
+<meta name="description" content="2048 數字合成 × 美少女陪伴養成的療癒小遊戲。">
+<meta name="theme-color" content="#ffe2ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mochi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ff7fac;--pink2:#ffc3d8;--pink3:#ffe6ef;--cream:#fff8ee;--lav:#a98bef;--lav2:#e9e0ff;--ink:#5b3d66;--ink2:#8f7396;--gold:#f6b93b;--card:rgba(255,255,255,.78);--line:#f6d3e2;--r:22px;--shadow:0 6px 20px rgba(214,120,170,.18),0 1px 0 rgba(255,255,255,.9) inset}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(165deg,#ffe2ee 0%,#fff3e8 48%,#ece2ff 100%) fixed;color:var(--ink);font:16px/1.5 "Huninn","M PLUS Rounded 1c","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 82% 12%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle at 25% 80%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 92% 48%,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px);background-size:360px 360px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.num{font-family:"Fredoka","Huninn",sans-serif;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition-duration:0s!important}
+</style>
+</head>
+<body>
+<style>
+#root{min-height:100%}
+.boot{min-height:100vh;display:grid;place-items:center;text-align:center;color:var(--ink2)}
+.boot b{display:block;font:700 40px/1.1 "Fredoka",sans-serif;color:var(--pink)}
+
+/* 頂部資源列 */
+.top{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:linear-gradient(rgba(255,240,246,.92),rgba(255,240,246,.75));backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.7)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:6px;font:700 20px/1 "Fredoka",sans-serif;color:var(--pink);white-space:nowrap;margin-right:auto}
+.brand small{font:600 11px/1 "Huninn",sans-serif;color:var(--ink2);display:block;margin-top:3px}
+.cloud{color:var(--lav);font-size:18px;line-height:1}
+@media(max-width:420px){.cloud{display:none}}
+.pill{display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:3px 10px 3px 4px;box-shadow:var(--shadow);font:600 15px/1 "Fredoka",sans-serif;white-space:nowrap}
+.icon-btn{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
+@media(max-width:370px){.brand>div{display:none}}
+@media(max-width:420px){.brand small{display:none}.brand{font-size:17px}.top .icon-btn{width:36px;height:36px}.top-in{gap:6px}.pill{font-size:14px;padding-right:8px}}
+
+main{max-width:1180px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;border:1.5px solid rgba(255,255,255,.9)}
+.h{font-size:17px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.muted{color:var(--ink2);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:99px;font-weight:700;background:linear-gradient(180deg,#ff9cc0,#ff74a5);color:#fff;box-shadow:0 4px 0 #e05a8d,0 8px 16px rgba(255,116,165,.3);transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #e05a8d}
+.btn.lav{background:linear-gradient(180deg,#c3aaff,#9f80ee);box-shadow:0 4px 0 #7f61d4,0 8px 16px rgba(159,128,238,.3)}
+.btn.soft{background:#fff;color:var(--ink);box-shadow:0 4px 0 #f0cddd,0 6px 12px rgba(214,120,170,.15)}
+.btn.gold{background:linear-gradient(180deg,#ffd66e,#f6b13b);color:#6b4310;box-shadow:0 4px 0 #d9922a}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{filter:grayscale(.7);opacity:.55;cursor:default;transform:none}
+.bar{height:12px;border-radius:99px;background:#f7e3ec;overflow:hidden;box-shadow:inset 0 1px 2px rgba(150,80,120,.15)}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fd3ff,#a98bef);transition:width .4s}
+.bar.aff i{background:linear-gradient(90deg,#ffa3c4,#ff6f9f)}
+.barlab{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin:6px 0 3px}
+.dot{position:absolute;top:4px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff5d8f;box-shadow:0 0 0 2px #fff}
+</style>
+
+<style>
+/* 底部導覽列 */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;width:min(520px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-radius:26px;padding:6px;box-shadow:0 10px 30px rgba(190,100,150,.25)}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:20px;font-size:13px;color:var(--ink2);min-height:54px;transition:background .2s}
+.nav button.on{background:linear-gradient(180deg,#ffe0ec,#ffd0e2);color:var(--ink);font-weight:700}
+.nav button.on svg{transform:translateY(-2px) scale(1.08)}
+.nav svg{transition:transform .2s}
+</style>
+
+<style>
+/* 遊戲主畫面 */
+.game{display:grid;gap:12px}
+.stage{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px 10px;overflow:hidden}
+@media(max-width:899px){.stage .bubble{font-size:14px;padding:7px 11px;min-height:0}.stage .namerow{margin:5px 0 0}.stage .namerow b{font-size:17px}.stage .barlab{margin:3px 0 2px;font-size:11px}.stage .bar{height:9px}.game{gap:9px}.score b{font-size:21px}.items .item{min-height:62px}}
+.stage::after{content:"";position:absolute;inset:auto -20px -40px auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(#fff6,transparent 70%);pointer-events:none}
+.sprite{position:relative;display:block;width:100%;cursor:pointer;filter:drop-shadow(0 6px 10px rgba(200,110,160,.25))}
+.sprite .float-wrap{animation:breathe 3.2s ease-in-out infinite}
+.sprite .react{animation:pop .35s ease-out}
+.sprite svg.char,.charimg,svg.char{display:block;width:100%;height:auto}
+.pic .charimg{max-height:150px;object-fit:contain}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.sprite-shadow{position:absolute;left:20%;right:20%;bottom:-2px;height:10px;border-radius:50%;background:rgba(200,120,170,.2);filter:blur(2px)}
+.bubble{position:relative;background:#fff;border-radius:18px;padding:9px 13px;font-size:15px;line-height:1.45;box-shadow:0 3px 10px rgba(214,120,170,.18);animation:bub .35s ease-out;min-height:44px}
+.bubble::before{content:"";position:absolute;left:-7px;top:16px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+@keyframes bub{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.namerow{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
+.namerow b{font:700 20px/1 "Fredoka",sans-serif;color:var(--pink)}
+.lv{background:linear-gradient(180deg,#c3aaff,#9f80ee);color:#fff;border-radius:99px;padding:2px 9px;font:600 13px/1.4 "Fredoka",sans-serif}
+.tier{font-size:12px;color:#e0608f;background:#ffe6ef;border-radius:99px;padding:2px 8px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:stretch}
+.score{background:linear-gradient(180deg,#fff,#fff3f8);border-radius:18px;padding:6px 12px;box-shadow:var(--shadow);text-align:center}
+.score span{display:block;font-size:12px;color:var(--ink2)}
+.score b{font:700 24px/1.15 "Fredoka",sans-serif;color:var(--ink)}
+.score.best b{color:var(--lav)}
+.mini{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:13px;color:var(--ink2);padding:2px 4px}
+.mini b{color:var(--ink);font-family:"Fredoka",sans-serif}
+
+.board-wrap{position:relative;width:min(100%,460px,max(270px,calc(100svh - 400px)));margin:0 auto}
+.board{--gap:clamp(7px,2.2vw,12px);position:relative;aspect-ratio:1;border-radius:24px;padding:var(--gap);background:linear-gradient(160deg,#f7cfe0,#e4d4ff);box-shadow:0 10px 28px rgba(190,100,150,.28),inset 0 2px 0 rgba(255,255,255,.6);touch-action:none;user-select:none;-webkit-user-select:none}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);height:100%}
+.cells i{border-radius:16px;background:rgba(255,255,255,.45);box-shadow:inset 0 2px 4px rgba(200,120,170,.15)}
+.tiles{position:absolute;inset:var(--gap);container-type:inline-size}
+.tp{position:absolute;left:0;top:0;width:calc((100% - 3 * var(--gap)) / 4);aspect-ratio:1;transition:transform .11s ease-out;z-index:1}
+.tp.mg{z-index:2}
+.tile{width:100%;height:100%;border-radius:16px;display:grid;place-items:center;font:700 10.5cqw/1 "Fredoka",sans-serif;box-shadow:0 3px 0 rgba(160,80,130,.18),inset 0 2px 0 rgba(255,255,255,.6)}
+.tile.d3{font-size:8.6cqw}.tile.d4{font-size:6.8cqw}.tile.d5{font-size:5.4cqw}
+.tile.new{animation:appear .18s ease-out .06s both}
+.tile.pop{animation:bounce .22s ease-out}
+.tile.glow{box-shadow:0 0 18px 2px rgba(255,214,110,.75),0 3px 0 rgba(160,80,130,.18),inset 0 2px 0 rgba(255,255,255,.6)}
+.tile.glow2{box-shadow:0 0 22px 4px rgba(190,150,255,.85),inset 0 2px 0 rgba(255,255,255,.6)}
+@keyframes appear{from{transform:scale(0);opacity:0}}
+@keyframes bounce{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.picking .tp{cursor:pointer}
+.picking .tile{animation:wiggle 1s ease-in-out infinite;outline:3px dashed rgba(255,255,255,.9);outline-offset:-5px}
+@keyframes wiggle{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.floatsc{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:700 26px/1 "Fredoka",sans-serif;color:var(--pink);text-shadow:0 2px 0 #fff;animation:floatup .8s ease-out forwards;pointer-events:none;z-index:5}
+@keyframes floatup{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-40px)}}
+.over{position:absolute;inset:0;border-radius:24px;background:rgba(255,240,246,.8);backdrop-filter:blur(3px);display:grid;place-content:center;gap:10px;text-align:center;z-index:6;animation:bub .3s}
+.over b{font:700 32px/1 "Fredoka",sans-serif;color:var(--pink)}
+.pickbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;padding:6px 6px 6px 14px;margin-bottom:8px;box-shadow:var(--shadow);font-weight:700;color:var(--lav)}
+
+.items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:16px;background:#fff;box-shadow:0 3px 0 #f0cddd;font-size:11.5px;line-height:1.2;min-height:70px;transition:transform .1s}
+.item:active:not(:disabled){transform:translateY(2px)}
+.item:disabled{opacity:.45}
+.item .cnt{position:absolute;top:3px;right:5px;font:700 12px/1 "Fredoka",sans-serif;background:var(--pink);color:#fff;border-radius:99px;padding:2px 6px}
+.item .free{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:10px;background:var(--gold);color:#6b4310;border-radius:99px;padding:1px 6px;white-space:nowrap}
+.item.sel{background:#f1eaff;box-shadow:0 0 0 2px var(--lav),0 3px 0 #c9b6f5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:3px 10px 3px 4px;font-size:13px;box-shadow:0 2px 0 #eedcf5}
+.chip b{font-family:"Fredoka",sans-serif;color:var(--lav)}
+.side{display:none}
+.gcol{display:grid;gap:12px}
+.ctrls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--ink2);text-align:center}
+@media(min-width:900px){
+ .board-wrap{width:min(100%,500px)}
+ .game{grid-template-columns:330px minmax(0,1fr);align-items:start;gap:18px}
+ .stage{grid-template-columns:1fr;text-align:left;padding:16px}
+ .stage .sprite{width:170px;margin:0 auto}
+ .bubble::before{left:30px;top:-7px;border:8px solid transparent;border-bottom-color:#fff;border-top:0}
+ .side{display:grid;gap:12px}
+ .lcol{display:grid;gap:12px;position:sticky;top:76px}
+ .board-wrap{width:min(100%,500px)}
+}
+</style>
+
+<style>
+/* 養成、收藏、房間頁 */
+.pg{display:grid;gap:12px}
+.pg-title{font:700 24px/1.2 "Huninn",sans-serif;margin:4px 2px 0;color:var(--ink)}
+.hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(160deg,#ffe3ee,#efe6ff);overflow:hidden}
+.hero .sprite{width:120px}
+.stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.stat{background:#fff;border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.stat b{font:700 17px/1 "Fredoka",sans-serif;color:var(--ink);margin-left:auto}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:10px 4px;box-shadow:0 3px 0 #f0cddd;font-size:14px;font-weight:700;min-height:96px;justify-content:center}
+.act small{font-weight:400;font-size:11.5px;color:var(--ink2);text-align:center}
+.act:disabled{opacity:.5}
+.tiers{display:grid;gap:6px;margin-top:10px}
+.trow{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.trow .mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f4e8ef;color:#c9a7bb;font-size:13px}
+.trow.ok .mk{background:var(--pink);color:#fff}
+.trow small{display:block;color:var(--ink2);font-size:12px}
+.trow.next{background:#fff4f8;border-radius:12px;padding:4px}
+.qlist{display:grid;gap:8px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:#fff;border-radius:16px;padding:9px 10px 9px 12px}
+.q .bar{height:8px;grid-column:1}
+.q .rw{font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.q .btn{grid-row:1/span 3;grid-column:2}
+.q.done{opacity:.6}
+.claimq{width:100%;animation:bub .3s}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border-radius:99px;padding:4px;box-shadow:var(--shadow)}
+.seg button{min-height:40px;border-radius:99px;font-weight:700;color:var(--ink2)}
+.seg button.on{background:var(--pink);color:#fff}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.oc{position:relative;background:#fff;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;box-shadow:0 3px 0 #f0cddd;border:2px solid transparent;cursor:pointer}
+.oc.pv{border-color:var(--lav)}
+.oc .pic{width:84px;background:linear-gradient(180deg,#fff0f6,#f3edff);border-radius:16px;padding:4px 8px}
+.oc b{font-size:15px}
+.tag{font-size:11px;background:#fff1cc;color:#a46a10;border-radius:99px;padding:1px 8px}
+.lock{font-size:12px;color:#d0628f}
+.preview{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.preview .sprite{width:120px}
+.codex{display:grid;gap:8px}
+.claimall{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.claimall .cost{font-size:14px;margin-top:4px}
+.cx{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:8px 12px 8px 8px}
+.cx .ib{width:54px;height:54px;border-radius:14px;background:linear-gradient(180deg,#fff0f6,#f3edff);display:grid;place-items:center}
+.cx p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.ach{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:8px 10px}
+.ach .ib{width:44px;height:44px;border-radius:50%;background:#f6eef3;display:grid;place-items:center;filter:grayscale(1);opacity:.6}
+.ach.ok .ib{filter:none;opacity:1;background:#fff1cc}
+.ach .bar{height:7px;margin-top:4px}
+.room-scene{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#fff;line-height:0}
+.room-scene svg{width:100%;height:auto;display:block}
+.slots{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.slots button{flex:none;min-height:40px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700;color:var(--ink2);box-shadow:0 2px 0 #f0cddd}
+.slots button.on{background:var(--lav);color:#fff;box-shadow:0 2px 0 #7f61d4}
+.fopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fo{background:#fff;border-radius:16px;padding:10px;display:grid;gap:6px;text-align:center;box-shadow:0 3px 0 #f0cddd;border:2px solid transparent}
+.fo.eq{border-color:var(--pink)}
+.fimg{width:100%;height:84px;object-fit:contain}
+.cost{display:inline-flex;gap:6px;align-items:center;justify-content:center;font:600 14px/1 "Fredoka",sans-serif}
+.cost span{display:inline-flex;align-items:center;gap:2px}
+@media(min-width:900px){
+ .raise{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+ .raise .span2{grid-column:1/-1}
+ .hero{grid-template-columns:200px minmax(0,1fr);padding:20px}
+ .hero .sprite{width:180px;margin:0 auto}
+ .roomp{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+ .preview{grid-template-columns:180px minmax(0,1fr)}.preview .sprite{width:160px;margin:0 auto}
+}
+</style>
+
+<style>
+/* 彈出視窗 */
+.mb{position:fixed;inset:0;z-index:50;background:rgba(92,58,104,.38);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal{position:relative;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#fffaf3,#fff1f7);border-radius:30px;padding:22px 18px 18px;text-align:center;box-shadow:0 20px 50px rgba(120,50,100,.35);border:2px solid #fff;animation:rise .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{transform:translateY(30px) scale(.9);opacity:0}}
+.modal h2{margin:4px 0 4px;font-size:22px}
+.modal .why{color:var(--ink2);font-size:14px;margin:0 0 12px}
+.burst{position:relative;width:120px;height:120px;margin:0 auto 6px;display:grid;place-items:center}
+.burst::before{content:"";position:absolute;inset:-20px;background:repeating-conic-gradient(from 0deg,rgba(255,200,120,.45) 0 10deg,transparent 10deg 30deg);border-radius:50%;animation:spin 8s linear infinite;mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.burst>*{position:relative;animation:popin .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popin{from{transform:scale(0) rotate(-20deg)}}
+.gains{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px}
+.gain{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:4px 12px 4px 5px;font:600 15px/1 "Fredoka","Huninn",sans-serif;box-shadow:0 2px 0 #f0cddd}
+.say{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;text-align:left;margin:4px 0 14px}
+.say .bubble{font-size:14px}
+.abil{display:grid;gap:10px;margin:10px 0 4px}
+.ac{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#fff;border-radius:20px;padding:12px;box-shadow:0 4px 0 #e5d8ff;border:2px solid #efe6ff;transition:transform .15s,border-color .15s;animation:cardin .4s both}
+.ac:nth-child(2){animation-delay:.08s}.ac:nth-child(3){animation-delay:.16s}
+.ac:hover{transform:translateY(-2px);border-color:var(--lav)}
+.ac .ib{width:52px;height:52px;border-radius:16px;background:linear-gradient(160deg,#fff0f6,#ebe2ff);display:grid;place-items:center}
+.ac b{font-size:16px}.ac p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.ac .lvt{font:600 12px/1 "Fredoka",sans-serif;color:#fff;background:var(--lav);border-radius:99px;padding:2px 7px;margin-left:4px}
+@keyframes cardin{from{opacity:0;transform:translateY(20px) rotateX(40deg)}}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.rgrid div{background:#fff;border-radius:14px;padding:6px 8px;font-size:12.5px;color:var(--ink2)}
+.rgrid b{display:block;font:700 20px/1.2 "Fredoka",sans-serif;color:var(--ink)}
+.lvbig{font:700 40px/1 "Fredoka",sans-serif;color:var(--lav);display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 8px}
+.lvbig s{text-decoration:none;color:#cdbbe6;font-size:28px}
+.mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:8px;text-align:left}
+.sw{width:52px;height:30px;border-radius:99px;background:#eadbe4;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15);transition:transform .2s}
+.sw.on{background:var(--pink)}.sw.on::after{transform:translateX(22px)}
+.danger{color:#d1406f}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:60;display:grid;gap:6px;width:min(360px,calc(100% - 24px));pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 14px 8px 8px;box-shadow:0 8px 20px rgba(190,100,150,.3);font-size:14px;font-weight:700;animation:tin .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+.sparkles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:30px}
+.sparkles i{position:absolute;width:8px;height:8px;background:#ffd66e;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(1.6) rotate(45deg);opacity:.4}}
+</style>
+
+<style>
+/* 說明頁 */
+.help{position:relative;width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;background:linear-gradient(180deg,#fffaf3,#fff1f7);border-radius:30px;box-shadow:0 20px 50px rgba(120,50,100,.35);border:2px solid #fff;animation:rise .35s cubic-bezier(.2,1.4,.4,1);scroll-behavior:smooth}
+.help-head{position:sticky;top:0;z-index:2;background:rgba(255,248,242,.95);backdrop-filter:blur(8px);padding:14px 16px 10px;border-bottom:1px solid #f6dbe6}
+.help-head .row{display:flex;align-items:center;gap:10px}
+.help-head h2{margin:0;font-size:22px;margin-right:auto}
+.toc{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none;padding-bottom:2px}
+.toc button{flex:none;min-height:34px;padding:0 12px;border-radius:99px;background:#fff;font-size:13px;font-weight:700;color:var(--ink2);box-shadow:0 2px 0 #f0cddd}
+.help-body{padding:6px 16px 20px;display:grid;gap:12px}
+.hs{scroll-margin-top:110px}
+.hs h3{font-size:18px;margin:10px 0 8px;display:flex;align-items:center;gap:8px}
+.hs p{margin:0 0 8px;font-size:15px}
+.hs ul{margin:0;padding-left:20px;font-size:15px}.hs li{margin:3px 0}
+.hero-help{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(160deg,#ffe3ee,#efe6ff);border-radius:22px;padding:14px}
+.loop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.loop span{background:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.loop i{font-style:normal;color:var(--pink)}
+.demo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:18px;padding:12px;margin:6px 0 10px}
+.drow{display:grid;grid-template-columns:repeat(4,40px);gap:5px;background:#f3d9e6;padding:5px;border-radius:12px}
+.drow b{height:40px;border-radius:9px;display:grid;place-items:center;font:700 17px/1 "Fredoka",sans-serif;background:rgba(255,255,255,.5)}
+.arrow{font:700 15px/1.2 "Huninn",sans-serif;color:var(--lav);text-align:center}
+.arrow .v{display:none}
+@media(max-width:560px){.demo{flex-direction:column;align-items:flex-start}.arrow .h{display:none}.arrow .v{display:inline}.arrow{padding-left:70px}}
+.hl{display:grid;gap:8px}
+.hi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:16px;padding:8px 12px 8px 8px}
+.hi .ib{width:44px;height:44px;border-radius:12px;background:linear-gradient(180deg,#fff0f6,#f3edff);display:grid;place-items:center}
+.hi b{font-size:15px}.hi p{margin:1px 0 0;font-size:13.5px;color:var(--ink2)}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.keys kbd{font:700 14px/1 "Fredoka",sans-serif;background:#fff;border-radius:8px;padding:6px 9px;box-shadow:0 2px 0 #e7cfdc}
+.tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.tbl div{background:#fff;border-radius:12px;padding:6px;text-align:center;font-size:12.5px;color:var(--ink2)}
+.tbl b{display:block;font:700 16px/1.3 "Fredoka",sans-serif;color:var(--ink)}
+.tip{background:#fff4d6;border-radius:14px;padding:10px 12px;font-size:14px;color:#7a5414}
+
+/* 表情特效（沒有對應表情圖時） */
+.charwrap{position:relative;container-type:inline-size}
+.fxo{position:absolute;inset:0;pointer-events:none}
+.fxo i{position:absolute;font-style:normal;font:700 15cqw/1 "Fredoka",sans-serif;transform:translate(-50%,0);text-shadow:0 2px 0 #fff,0 0 6px #fff}
+.fx-sleepy i{color:#a98bef;animation:zfloat 2.4s ease-in-out infinite;font-size:12cqw}
+.fx-love i{color:#ff6f9f;animation:rise2 2s ease-in-out infinite}
+.fx-happy i{color:#ff86b0;animation:rise2 1.8s ease-in-out infinite}
+.fx-excited i{color:#f6b93b;animation:twk 1s ease-in-out infinite}
+.fx-surprised i{color:#ff5d8f;font-size:20cqw;animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+.fxo .tear{position:absolute;left:36%;top:29%;width:5cqw;height:7cqw;background:#9fd6ff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:.9;animation:drip 1.8s ease-in infinite}
+@keyframes zfloat{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-30%,-18px) scale(1.1)}}
+@keyframes rise2{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px) scale(1)}}
+@keyframes twk{50%{transform:translate(-50%,0) scale(1.4) rotate(30deg);opacity:.5}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(6cqw);opacity:0}}
+.mo-sleepy .charimg{animation:nod 2.6s ease-in-out infinite;transform-origin:50% 92%;filter:saturate(.8) brightness(.95)}
+.mo-sad .charimg{filter:saturate(.7) brightness(.96);transform:translateY(1.5%) scaleY(.985);transform-origin:50% 100%}
+.mo-happy .charimg{animation:hop .55s ease-in-out 2}
+.mo-excited .charimg{animation:hop .45s ease-in-out 4}
+.mo-surprised .charimg{animation:jolt .35s ease-out}
+.mo-love .charimg{animation:sway 1.8s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(1%)}}
+@keyframes hop{50%{transform:translateY(-6%)}}
+@keyframes jolt{0%{transform:translateY(0)}40%{transform:translateY(-8%) scale(1.03)}100%{transform:translateY(0)}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+
+/* 角色動作 */
+.motion,.rmot{transform-origin:50% 100%}
+.rmot{transform-box:fill-box}
+.m-hop{animation:mHop .55s cubic-bezier(.3,1.3,.5,1)}
+.m-bounce{animation:mBounce .45s ease-out}
+.m-spin{animation:mSpin .8s ease-in-out}
+.m-cheer{animation:mCheer 1s ease-out}
+.m-wiggle{animation:mWiggle .55s ease-in-out}
+.m-tilt{animation:mTilt 1.8s ease-in-out}
+.m-sway{animation:mSway 2s ease-in-out}
+.m-peek{animation:mPeek 1.8s ease-in-out}
+.m-droop{animation:mDroop 1.4s ease-in-out}
+@keyframes mHop{30%{transform:translateY(-12%) scaleY(1.03)}60%{transform:translateY(0) scale(1.04,.95)}100%{transform:none}}
+@keyframes mBounce{40%{transform:scale(1.06,.94)}70%{transform:translateY(-5%) scale(.98,1.03)}100%{transform:none}}
+@keyframes mSpin{0%{transform:perspective(800px) rotateY(0)}50%{transform:perspective(800px) rotateY(180deg) translateY(-8%)}100%{transform:perspective(800px) rotateY(360deg)}}
+@keyframes mCheer{15%{transform:translateY(-14%) scaleY(1.04)}30%{transform:scale(1.05,.94)}45%{transform:translateY(-14%) scaleY(1.04)}60%{transform:scale(1.05,.94)}75%{transform:translateY(-4%)}100%{transform:none}}
+@keyframes mWiggle{20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}100%{transform:none}}
+@keyframes mTilt{25%,70%{transform:rotate(-6deg)}100%{transform:none}}
+@keyframes mSway{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}100%{transform:none}}
+@keyframes mPeek{25%,40%{transform:translateX(-5%) rotate(-3deg)}60%,75%{transform:translateX(5%) rotate(3deg)}100%{transform:none}}
+@keyframes mDroop{30%,70%{transform:translateY(3%) scale(1.02,.96)}100%{transform:none}}
+</style>
+<div id="root"><div class="boot"><div><b>Mochi & Merge</b>Mochi 正在準備中…</div></div></div>
+
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/htm.umd.js"></script>
+<script>
+{
+const {useState,useEffect,useLayoutEffect,useReducer,useRef,useCallback}=React;
+const html=htm.bind(React.createElement);
+
+/* =========================================================
+   1. 美術素材（獨立管理，之後換成自己的圖片）
+   ========================================================= */
+// 放入圖片後在這裡登記：鍵名 = 檔名（不含 .png），值 = 圖片路徑或 data URI
+// 例：'mochi_casual_idle':'assets/mochi_casual_idle.png'
+const ASSET_FILES={
+  'furn_bed_basic':'assets/furn_bed_basic.webp',
+  'furn_bed_canopy':'assets/furn_bed_canopy.webp',
+  'furn_bed_cloud':'assets/furn_bed_cloud.webp',
+  'furn_chair_bunny':'assets/furn_chair_bunny.webp',
+  'furn_chair_stool':'assets/furn_chair_stool.webp',
+  'furn_deco_bear':'assets/furn_deco_bear.webp',
+  'furn_deco_cake':'assets/furn_deco_cake.webp',
+  'furn_deco_garland':'assets/furn_deco_garland.webp',
+  'furn_deco_plant':'assets/furn_deco_plant.webp',
+  'furn_desk_basic':'assets/furn_desk_basic.webp',
+  'furn_desk_white':'assets/furn_desk_white.webp',
+  'furn_window_day':'assets/furn_window_day.webp',
+  'furn_window_night':'assets/furn_window_night.webp',
+  'furn_window_sakura':'assets/furn_window_sakura.webp',
+  'icon_coin':'assets/icon_coin.webp',
+  'icon_heart':'assets/icon_heart.webp',
+  'icon_shard':'assets/icon_shard.webp',
+  'icon_xp':'assets/icon_xp.webp',
+  'item_clover':'assets/item_clover.webp',
+  'item_coinbag':'assets/item_coinbag.webp',
+  'item_converter':'assets/item_converter.webp',
+  'item_eraser':'assets/item_eraser.webp',
+  'item_hourglass':'assets/item_hourglass.webp',
+  'item_potion':'assets/item_potion.webp',
+  'mochi_casual_excited':'assets/mochi_casual_excited.webp',
+  'mochi_casual_happy':'assets/mochi_casual_happy.webp',
+  'mochi_casual_idle':'assets/mochi_casual_idle.webp',
+  'mochi_casual_love':'assets/mochi_casual_love.webp',
+  'mochi_casual_sad':'assets/mochi_casual_sad.webp',
+  'mochi_casual_sleepy':'assets/mochi_casual_sleepy.webp',
+  'mochi_casual_surprised':'assets/mochi_casual_surprised.webp',
+  'mochi_maid_excited':'assets/mochi_maid_excited.webp',
+  'mochi_maid_happy':'assets/mochi_maid_happy.webp',
+  'mochi_maid_idle':'assets/mochi_maid_idle.webp',
+  'mochi_maid_love':'assets/mochi_maid_love.webp',
+  'mochi_maid_sad':'assets/mochi_maid_sad.webp',
+  'mochi_maid_sleepy':'assets/mochi_maid_sleepy.webp',
+  'mochi_maid_surprised':'assets/mochi_maid_surprised.webp',
+  'mochi_pajama_excited':'assets/mochi_pajama_excited.webp',
+  'mochi_pajama_happy':'assets/mochi_pajama_happy.webp',
+  'mochi_pajama_idle':'assets/mochi_pajama_idle.webp',
+  'mochi_pajama_love':'assets/mochi_pajama_love.webp',
+  'mochi_pajama_sad':'assets/mochi_pajama_sad.webp',
+  'mochi_pajama_sleepy':'assets/mochi_pajama_sleepy.webp',
+  'mochi_pajama_surprised':'assets/mochi_pajama_surprised.webp',
+  'mochi_pink_excited':'assets/mochi_pink_excited.webp',
+  'mochi_pink_happy':'assets/mochi_pink_happy.webp',
+  'mochi_pink_idle':'assets/mochi_pink_idle.webp',
+  'mochi_pink_love':'assets/mochi_pink_love.webp',
+  'mochi_pink_sad':'assets/mochi_pink_sad.webp',
+  'mochi_pink_sleepy':'assets/mochi_pink_sleepy.webp',
+  'mochi_pink_surprised':'assets/mochi_pink_surprised.webp',
+  'mochi_school_excited':'assets/mochi_school_excited.webp',
+  'mochi_school_happy':'assets/mochi_school_happy.webp',
+  'mochi_school_idle':'assets/mochi_school_idle.webp',
+  'mochi_school_love':'assets/mochi_school_love.webp',
+  'mochi_school_sad':'assets/mochi_school_sad.webp',
+  'mochi_school_sleepy':'assets/mochi_school_sleepy.webp',
+  'mochi_school_surprised':'assets/mochi_school_surprised.webp',
+  'mochi_starlight_excited':'assets/mochi_starlight_excited.webp',
+  'mochi_starlight_happy':'assets/mochi_starlight_happy.webp',
+  'mochi_starlight_idle':'assets/mochi_starlight_idle.webp',
+  'mochi_starlight_love':'assets/mochi_starlight_love.webp',
+  'mochi_starlight_sad':'assets/mochi_starlight_sad.webp',
+  'mochi_starlight_sleepy':'assets/mochi_starlight_sleepy.webp',
+  'mochi_starlight_surprised':'assets/mochi_starlight_surprised.webp',
+  'mochi_swim_excited':'assets/mochi_swim_excited.webp',
+  'mochi_swim_happy':'assets/mochi_swim_happy.webp',
+  'mochi_swim_idle':'assets/mochi_swim_idle.webp',
+  'mochi_swim_love':'assets/mochi_swim_love.webp',
+  'mochi_swim_sad':'assets/mochi_swim_sad.webp',
+  'mochi_swim_sleepy':'assets/mochi_swim_sleepy.webp',
+  'mochi_swim_surprised':'assets/mochi_swim_surprised.webp',
+  'mochi_winter_excited':'assets/mochi_winter_excited.webp',
+  'mochi_winter_happy':'assets/mochi_winter_happy.webp',
+  'mochi_winter_idle':'assets/mochi_winter_idle.webp',
+  'mochi_winter_love':'assets/mochi_winter_love.webp',
+  'mochi_winter_sad':'assets/mochi_winter_sad.webp',
+  'mochi_winter_sleepy':'assets/mochi_winter_sleepy.webp',
+  'mochi_winter_surprised':'assets/mochi_winter_surprised.webp',
+  'reward_chest':'assets/reward_chest.webp',
+  'reward_crown':'assets/reward_crown.webp',
+  'reward_gift':'assets/reward_gift.webp',
+  'room_base':'assets/room_base.webp'
+};
+const asset=k=>ASSET_FILES[k]||null;
+
+const CHARACTERS={
+  mochi:{id:'mochi',name:'Mochi',likes:'甜點、星星、發光晶石'}
+};
+const EXPRS=['idle','happy','excited','surprised','sad','sleepy','love'];
+
+const OUTFIT_STYLE={
+  casual:{main:'#c7b3f3',top:'#fff4df',trim:'#ffffff',accent:'#ff86b0',sleeve:'#fff4df',shoe:'#a98bef'},
+  pink:{main:'#ff9cc4',top:'#ffb2d1',trim:'#ffffff',accent:'#ffffff',sleeve:'#ffb6d3',shoe:'#ff74a5',frill:1},
+  pajama:{main:'#d5c4ff',top:'#d5c4ff',trim:'#fff6fb',accent:'#ffd96b',sleeve:'#d5c4ff',shoe:'#ffffff',dots:1,cap:1},
+  winter:{main:'#ee7d9f',top:'#ee7d9f',trim:'#fffaf2',accent:'#fffaf2',sleeve:'#ee7d9f',shoe:'#b5866a',scarf:1},
+  starlight:{main:'#7d6bd9',top:'#9c8cf0',trim:'#ffe08a',accent:'#ffe08a',sleeve:'#9c8cf0',shoe:'#ffe08a',stars:1,tiara:1}
+};
+
+function starPts(cx,cy,R,r,n=5){const p=[];for(let i=0;i<n*2;i++){const a=Math.PI/n*i-Math.PI/2,d=i%2?r:R;p.push((cx+Math.cos(a)*d).toFixed(1)+','+(cy+Math.sin(a)*d).toFixed(1))}return p.join(' ')}
+
+function eye(x,y,e,c,k){
+  if(e==='happy'||e==='love')return html`<path key=${k} d=${`M${x-8} ${y+3} Q${x} ${y-8} ${x+8} ${y+3}`} fill="none" stroke=${c} strokeWidth="3.6" strokeLinecap="round"/>`;
+  if(e==='sleepy')return html`<path key=${k} d=${`M${x-8} ${y} Q${x} ${y+5} ${x+8} ${y}`} fill="none" stroke=${c} strokeWidth="3.4" strokeLinecap="round"/>`;
+  if(e==='surprised')return html`<g key=${k}><ellipse cx=${x} cy=${y} rx="7.5" ry="9.5" fill="#fff" stroke=${c} strokeWidth="2.6"/><circle cx=${x} cy=${y+1} r="4.2" fill=${c}/><circle cx=${x+1.5} cy=${y-1.5} r="1.4" fill="#fff"/></g>`;
+  const big=e==='excited',sad=e==='sad';
+  return html`<g key=${k}>
+    <ellipse cx=${x} cy=${y} rx=${big?9:8} ry=${big?12.5:sad?9.5:11} fill=${c}/>
+    <ellipse cx=${x} cy=${y+4} rx="6" ry="4.6" fill="#b48ae0" opacity=".75"/>
+    ${big?html`<polygon points=${starPts(x+2,y-3,5,2.2)} fill="#fff"/>`:html`<circle cx=${x+3} cy=${y-4} r="3" fill="#fff"/>`}
+    <circle cx=${x-3} cy=${y+5} r="1.6" fill="#fff"/>
+  </g>`;
+}
+function mouth(e){
+  const M='#e2607f';
+  switch(e){
+    case 'happy':return html`<path d="M92 125 Q100 137 108 125 Z" fill=${M}/>`;
+    case 'excited':return html`<path d="M89 123 Q100 141 111 123 Z" fill=${M}/>`;
+    case 'surprised':return html`<ellipse cx="100" cy="129" rx="4" ry="5" fill=${M}/>`;
+    case 'sad':return html`<path d="M94 131 Q100 125 106 131" fill="none" stroke=${M} strokeWidth="2.6" strokeLinecap="round"/>`;
+    case 'sleepy':return html`<ellipse cx="100" cy="128" rx="3.4" ry="2.6" fill=${M}/>`;
+    case 'love':return html`<path d="M93 126 Q96.5 130 100 126 Q103.5 130 107 126" fill="none" stroke=${M} strokeWidth="2.6" strokeLinecap="round"/>`;
+    default:return html`<path d="M94 126 Q100 131 106 126" fill="none" stroke=${M} strokeWidth="2.6" strokeLinecap="round"/>`;
+  }
+}
+
+// 佔位立繪（SVG）。之後提供 mochi_<服裝>_<表情>.png 會自動取代
+function MochiSVG({expr='idle',outfit='casual',x,y,width,height}){
+  const o=OUTFIT_STYLE[outfit]||OUTFIT_STYLE.casual;
+  const H='#f7a6c7',HS='#ea86b0',SK='#fff1e7',EY='#6a4791';
+  return html`<svg className="char" viewBox="0 0 200 234" x=${x} y=${y} width=${width} height=${height} role="img" aria-label=${'Mochi'}>
+    <circle cx="50" cy="52" r="20" fill=${H}/><circle cx="150" cy="52" r="20" fill=${H}/>
+    <circle cx="46" cy="48" r="9" fill=${HS} opacity=".45"/><circle cx="154" cy="48" r="9" fill=${HS} opacity=".45"/>
+    <path d="M44 100 Q38 42 100 36 Q162 42 156 100 L160 168 Q148 178 138 160 L136 120 L64 120 L62 160 Q52 178 40 168 Z" fill=${H}/>
+    <rect x="84" y="210" width="12" height="16" rx="5" fill=${SK}/><rect x="104" y="210" width="12" height="16" rx="5" fill=${SK}/>
+    <ellipse cx="89" cy="228" rx="10" ry="5.5" fill=${o.shoe} stroke="#d9c3dc" strokeWidth="1"/><ellipse cx="111" cy="228" rx="10" ry="5.5" fill=${o.shoe} stroke="#d9c3dc" strokeWidth="1"/>
+    <rect x="94" y="138" width="12" height="14" fill=${SK}/>
+    <path d="M70 176 L130 176 L152 210 Q100 222 48 210 Z" fill=${o.main}/>
+    ${o.dots&&[[70,194],[96,200],[122,193],[140,206],[84,210],[110,212],[60,206]].map(([a,b],i)=>html`<circle key=${i} cx=${a} cy=${b} r="3" fill="#fff" opacity=".8"/>`)}
+    ${o.stars&&[[66,200],[98,196],[128,202],[84,212],[114,212]].map(([a,b],i)=>html`<polygon key=${i} points=${starPts(a,b,4.5,2)} fill=${o.trim}/>`)}
+    <path d="M48 210 Q100 222 152 210" fill="none" stroke=${o.trim} strokeWidth=${o.frill?7:5} strokeLinecap="round" strokeDasharray=${o.frill?'0.1 8':''}/>
+    <path d="M76 150 Q100 142 124 150 L130 180 L70 180 Z" fill=${o.top}/>
+    <ellipse cx="70" cy="165" rx="10" ry="16" transform="rotate(25 70 165)" fill=${o.sleeve}/>
+    <ellipse cx="130" cy="165" rx="10" ry="16" transform="rotate(-25 130 165)" fill=${o.sleeve}/>
+    <circle cx="63" cy="180" r="6.5" fill=${SK}/><circle cx="137" cy="180" r="6.5" fill=${SK}/>
+    <path d="M86 149 L100 160 L114 149" fill="none" stroke=${o.trim} strokeWidth="4" strokeLinejoin="round"/>
+    <path d="M100 162 L89 156 L89 168 Z M100 162 L111 156 L111 168 Z" fill=${o.accent}/><circle cx="100" cy="162" r="3" fill=${o.accent}/>
+    ${o.scarf&&html`<g><path d="M74 146 Q100 158 126 146 L127 157 Q100 169 73 157 Z" fill="#fffaf2"/><path d="M112 156 L120 182 L108 182 L104 158 Z" fill="#fffaf2"/><path d="M76 151 Q100 162 124 151" stroke="#ffb3c9" strokeWidth="2.5" fill="none"/></g>`}
+    <ellipse cx="100" cy="100" rx="52" ry="47" fill=${SK}/>
+    <path d="M50 100 Q46 130 56 150 Q60 128 58 104 Z" fill=${H}/><path d="M150 100 Q154 130 144 150 Q140 128 142 104 Z" fill=${H}/>
+    <path d="M48 102 Q46 52 100 50 Q154 52 152 102 Q144 80 132 86 Q126 68 110 80 Q100 64 88 80 Q74 68 66 88 Q56 82 48 102 Z" fill=${H}/>
+    <path d="M100 51 Q94 32 110 28" fill="none" stroke=${H} strokeWidth="5" strokeLinecap="round"/>
+    ${o.cap?html`<g><path d="M44 78 Q60 22 128 34 Q150 40 166 66 Q120 50 44 78 Z" fill=${o.main}/><path d="M44 78 Q100 56 166 66" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round"/><circle cx="168" cy="66" r="8" fill="#fff"/></g>`
+      :html`<polygon points=${starPts(136,64,9,4)} fill="#ffd96b" stroke="#f0b13b" strokeWidth="1.2"/>`}
+    ${o.tiara&&html`<path d="M84 52 L88 40 L94 48 L100 36 L106 48 L112 40 L116 52 Z" fill="#ffe08a" stroke="#e8b54a" strokeWidth="1.2"/>`}
+    ${expr==='sad'&&html`<path d="M71 94 L87 98 M129 94 L113 98" stroke="#c98aa8" strokeWidth="2.4" strokeLinecap="round"/>`}
+    ${expr==='surprised'&&html`<path d="M71 90 Q79 85 87 90 M113 90 Q121 85 129 90" stroke="#c98aa8" strokeWidth="2.2" fill="none" strokeLinecap="round"/>`}
+    ${eye(80,108,expr,EY,'l')}${eye(120,108,expr,EY,'r')}
+    <ellipse cx="71" cy="122" rx="9" ry="4.5" fill="#ff9fbd" opacity=${expr==='love'?0.95:0.5}/>
+    <ellipse cx="129" cy="122" rx="9" ry="4.5" fill="#ff9fbd" opacity=${expr==='love'?0.95:0.5}/>
+    ${mouth(expr)}
+    ${expr==='sad'&&html`<path d="M86 118 Q83 125 86 128 Q89 125 86 118 Z" fill="#9fd6ff"/>`}
+    ${expr==='love'&&html`<path d="M164 34 C156 28 154 22 158 18 C161 15 164 17 164 20 C164 17 167 15 170 18 C174 22 172 28 164 34Z" fill="#ff6f9f"/>`}
+    ${expr==='excited'&&html`<g fill="#ffd66e"><polygon points=${starPts(28,80,8,3,4)}/><polygon points=${starPts(176,90,7,2.6,4)}/><polygon points=${starPts(170,24,5,2,4)}/></g>`}
+    ${expr==='sleepy'&&html`<g fill="#a98bef" fontFamily="Fredoka,sans-serif" fontWeight="700"><text x="156" y="40" fontSize="18">z</text><text x="170" y="26" fontSize="13">z</text></g>`}
+  </svg>`;
+}
+
+const charSrc=(c,e,o)=>asset(`${c}_${o}_${e}`)||asset(`${c}_${o}_idle`)||(o==='casual'?null:asset(`${c}_casual_${e}`));
+// 表情特效（沒有對應表情圖時使用）
+const FX_SET={
+  sleepy:[['z','82%','16%',0],['z','90%','8%',.7],['Z','96%','0%',1.4]],
+  love:[['♥','80%','14%',0],['♥','14%','20%',.6],['♥','88%','28%',1.2]],
+  happy:[['♪','82%','12%',0],['♫','12%','18%',.5]],
+  excited:[['✦','84%','10%',0],['✦','10%','16%',.35],['✦','90%','30%',.7],['✦','6%','34%',1]],
+  surprised:[['!','84%','6%',0]],
+  sad:[]
+};
+function ExprFx({expr}){
+  const set=FX_SET[expr]||[];
+  return html`<div className=${'fxo fx-'+expr} aria-hidden="true">
+    ${set.map(([t,x,y,d],i)=>html`<i key=${i} style=${{left:x,top:y,animationDelay:d+'s'}}>${t}</i>`)}
+    ${expr==='sad'&&html`<b className="tear"></b>`}
+  </div>`;
+}
+// 角色顯示元件：有圖片就用圖片，沒有就用 SVG 佔位
+function CharacterArt({charId='mochi',expr='idle',outfit='casual'}){
+  // 順序：該服裝的該表情 → 該服裝的待機圖 → 日常服的該表情 → SVG 佔位
+  const src=charSrc(charId,expr,outfit);
+  if(src){
+    // 這套服裝沒有這個表情的圖時，用小特效和動作補上心情
+    const exact=asset(`${charId}_${outfit}_${expr}`);
+    const fb=!exact&&expr!=='idle';
+    const img=html`<img className="charimg" src=${src} alt=${CHARACTERS[charId].name} draggable="false"/>`;
+    if(!fb)return img;
+    return html`<div className=${'charwrap mo-'+expr}>${img}<${ExprFx} expr=${expr}/></div>`;
+  }
+  return html`<${MochiSVG} expr=${expr} outfit=${outfit}/>`;
+}
+
+// 圖示（SVG 佔位，之後可用 icon_xxx / item_xxx 圖片取代）
+const ICONS={
+  coin:html`<g><circle cx="16" cy="16" r="12" fill="#ffd25e" stroke="#eea23a" strokeWidth="2"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#f6b93b" strokeWidth="1.2"/><polygon points=${starPts(16,16.5,6,2.6)} fill="#fff3c0"/></g>`,
+  shard:html`<g><polygon points=${starPts(16,17,13,6)} fill="#c9b2ff" stroke="#9b7de8" strokeWidth="1.6" strokeLinejoin="round"/><polygon points=${starPts(14,14,4,1.8)} fill="#fff" opacity=".85"/></g>`,
+  star:html`<polygon points=${starPts(16,17,13,6)} fill="#ffd25e" stroke="#eea23a" strokeWidth="1.6" strokeLinejoin="round"/>`,
+  heart:html`<g><path d="M16 27 C6 20 3 14 5 9.5 C7 5 13 5 16 9.5 C19 5 25 5 27 9.5 C29 14 26 20 16 27Z" fill="#ff7fab" stroke="#ef5f92" strokeWidth="1.4"/><ellipse cx="10.5" cy="11" rx="2.5" ry="1.6" fill="#fff" opacity=".8"/></g>`,
+  xp:html`<g><path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13Z" fill="#8fd3ff" stroke="#5aaee6" strokeWidth="1.4" strokeLinejoin="round"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></g>`,
+  eraser:html`<g transform="rotate(-35 16 16)"><rect x="5" y="10" width="22" height="12" rx="4" fill="#ff9cc4" stroke="#ef6f9f" strokeWidth="1.4"/><rect x="5" y="10" width="9" height="12" rx="4" fill="#fff" stroke="#ef6f9f" strokeWidth="1.4"/></g><polygon points=${starPts(25,7,4,1.6,4)} fill="#ffd66e"/>`,
+  hourglass:html`<g><rect x="7" y="3" width="18" height="4" rx="2" fill="#d39c6b"/><rect x="7" y="25" width="18" height="4" rx="2" fill="#d39c6b"/><path d="M10 7 L22 7 Q22 13 16 16 Q22 19 22 25 L10 25 Q10 19 16 16 Q10 13 10 7Z" fill="#eef7ff" stroke="#9cc9e8" strokeWidth="1.4"/><path d="M12.5 10 L19.5 10 Q18 13 16 14 Q14 13 12.5 10Z M11.5 24 Q12 20 16 18.5 Q20 20 20.5 24Z" fill="#ffc76b"/></g>`,
+  converter:html`<g><circle cx="16" cy="16" r="13" fill="#efe6ff" stroke="#a98bef" strokeWidth="1.6"/><path d="M9 14 A7.5 7.5 0 0 1 22 11" fill="none" stroke="#8b6be0" strokeWidth="2.6" strokeLinecap="round"/><polygon points="23.5,7 24,14 17.5,12" fill="#8b6be0"/><path d="M23 18 A7.5 7.5 0 0 1 10 21" fill="none" stroke="#ff74a5" strokeWidth="2.6" strokeLinecap="round"/><polygon points="8.5,25 8,18 14.5,20" fill="#ff74a5"/></g>`,
+  clover:html`<g><path d="M16 17 Q18 24 22 29" stroke="#5fb876" strokeWidth="2.2" fill="none" strokeLinecap="round"/><g fill="#7fd49a" stroke="#56b472" strokeWidth="1.2"><circle cx="11.5" cy="11.5" r="5.5"/><circle cx="20.5" cy="11.5" r="5.5"/><circle cx="11.5" cy="20" r="5.5"/><circle cx="20.5" cy="20" r="5.5"/></g><circle cx="16" cy="16" r="2.4" fill="#d8f5df"/></g>`,
+  potion:html`<g><rect x="12.5" y="3" width="7" height="4" rx="1.5" fill="#d39c6b"/><path d="M13 7h6v5l6 8a6.5 6.5 0 0 1-5.5 9h-7A6.5 6.5 0 0 1 7 20l6-8z" fill="#f6f0ff" stroke="#a98bef" strokeWidth="1.4"/><path d="M8.3 19h15.4a6 6 0 0 1-5 8.5h-5.4a6 6 0 0 1-5-8.5z" fill="#ff8fbf"/><circle cx="13" cy="22" r="1.6" fill="#fff"/><circle cx="18" cy="24.5" r="1.1" fill="#fff"/></g>`,
+  coinbag:html`<g><path d="M10 11 Q5 18 6.5 23 Q8 28.5 16 28.5 Q24 28.5 25.5 23 Q27 18 22 11Z" fill="#f5d9a8" stroke="#d6a66a" strokeWidth="1.4"/><path d="M11 6 L21 6 L19 11 L13 11Z" fill="#f5d9a8" stroke="#d6a66a" strokeWidth="1.4"/><rect x="10.5" y="10" width="11" height="2.6" rx="1.3" fill="#ff86b0"/><circle cx="16" cy="20" r="5" fill="#ffd25e" stroke="#eea23a" strokeWidth="1.2"/></g>`,
+  gift:html`<g><rect x="6" y="13" width="20" height="14" rx="2" fill="#ff9cc4"/><rect x="5" y="9.5" width="22" height="5" rx="2" fill="#ffb6d3"/><rect x="14.5" y="9.5" width="3" height="17.5" fill="#fff"/><ellipse cx="12" cy="8" rx="4" ry="2.6" fill="#fff" transform="rotate(20 12 8)"/><ellipse cx="20" cy="8" rx="4" ry="2.6" fill="#fff" transform="rotate(-20 20 8)"/></g>`,
+  chest:html`<g><rect x="5" y="14" width="22" height="13" rx="2" fill="#dda26a" stroke="#b97d46" strokeWidth="1.3"/><path d="M5 14 Q5 6 16 6 Q27 6 27 14Z" fill="#e9b680" stroke="#b97d46" strokeWidth="1.3"/><rect x="5" y="13" width="22" height="3" fill="#ffd25e"/><rect x="13.5" y="13" width="5" height="7" rx="1.2" fill="#ffd25e" stroke="#d9922a" strokeWidth="1"/></g>`,
+  crown:html`<g><path d="M5 24 L7 10 L12 16 L16 7 L20 16 L25 10 L27 24Z" fill="#ffd25e" stroke="#eea23a" strokeWidth="1.4" strokeLinejoin="round"/><rect x="5" y="23" width="22" height="4" rx="1.5" fill="#f6b93b"/><circle cx="16" cy="18" r="2.2" fill="#ff86b0"/><circle cx="10" cy="20" r="1.6" fill="#a98bef"/><circle cx="22" cy="20" r="1.6" fill="#8fd3ff"/></g>`,
+  cake:html`<g><rect x="6" y="15" width="20" height="12" rx="3" fill="#fff3e2" stroke="#e8c9a8" strokeWidth="1.2"/><path d="M6 18 Q8.5 21 11 18 Q13.5 21 16 18 Q18.5 21 21 18 Q23.5 21 26 18 L26 15 L6 15Z" fill="#ffb6d3"/><circle cx="16" cy="11" r="3.6" fill="#ff5d7d"/><path d="M16 7.5 Q17 5.5 19 5" stroke="#5fb876" strokeWidth="1.4" fill="none"/></g>`,
+  hand:html`<g><circle cx="16" cy="17" r="11" fill="#ffe6ef"/><path d="M9 18 Q9 10 16 9 Q23 10 23 18" fill="#f7a6c7"/><path d="M8 20 Q16 12 24 20" stroke="#ff86b0" strokeWidth="2.4" fill="none" strokeLinecap="round"/><path d="M22 6 l2 3 M26 9 l-3 1" stroke="#ffd66e" strokeWidth="2" strokeLinecap="round"/></g>`,
+  chat:html`<g><path d="M5 8 Q5 5 8 5 L24 5 Q27 5 27 8 L27 18 Q27 21 24 21 L13 21 L8 26 L8 21 Q5 21 5 18Z" fill="#efe6ff" stroke="#a98bef" strokeWidth="1.4"/><circle cx="11" cy="13" r="1.8" fill="#a98bef"/><circle cx="16" cy="13" r="1.8" fill="#a98bef"/><circle cx="21" cy="13" r="1.8" fill="#a98bef"/></g>`,
+  dress:html`<g><path d="M12 4 L20 4 L21 10 Q26 18 27 27 L5 27 Q6 18 11 10Z" fill="#ff9cc4" stroke="#ef6f9f" strokeWidth="1.3"/><path d="M5 27 Q16 24 27 27" stroke="#fff" strokeWidth="2.4" fill="none"/><circle cx="16" cy="10" r="2" fill="#fff"/></g>`,
+  gear:html`<g><circle cx="16" cy="16" r="9.5" fill="none" stroke="#a98bef" strokeWidth="5" strokeDasharray="3.6 3.2"/><circle cx="16" cy="16" r="7.5" fill="#fff" stroke="#a98bef" strokeWidth="2.4"/><circle cx="16" cy="16" r="2.8" fill="#ff86b0"/></g>`,
+  restart:html`<g><path d="M24 12 A9 9 0 1 0 25 18" fill="none" stroke="#ff74a5" strokeWidth="3" strokeLinecap="round"/><polygon points="26,5 26,14 18,11" fill="#ff74a5"/></g>`,
+  nav_game:html`<g><rect x="4" y="4" width="11" height="11" rx="3.5" fill="#ffb6d3"/><rect x="17" y="4" width="11" height="11" rx="3.5" fill="#c9b2ff"/><rect x="4" y="17" width="11" height="11" rx="3.5" fill="#ffd9a8"/><rect x="17" y="17" width="11" height="11" rx="3.5" fill="#ff86b0"/></g>`,
+  nav_raise:html`<g><path d="M16 28 C5 20 3 14 5 9 C7 4 13 4 16 9 C19 4 25 4 27 9 C29 14 27 20 16 28Z" fill="#ff86b0"/><polygon points=${starPts(21,11,4,1.7)} fill="#fff"/></g>`,
+  nav_collect:html`<g><rect x="5" y="5" width="22" height="22" rx="5" fill="#c9b2ff"/><polygon points=${starPts(16,16.5,8,3.6)} fill="#fff"/></g>`,
+  nav_room:html`<g><path d="M4 15 L16 5 L28 15 L28 27 L4 27Z" fill="#ffd9a8"/><path d="M2 15 L16 3.5 L30 15" stroke="#ff86b0" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/><rect x="13" y="18" width="6" height="9" rx="2" fill="#ff86b0"/></g>`
+};
+const ICON_ASSET={coin:'icon_coin',shard:'icon_shard',heart:'icon_heart',xp:'icon_xp',eraser:'item_eraser',hourglass:'item_hourglass',converter:'item_converter',clover:'item_clover',potion:'item_potion',coinbag:'item_coinbag',gift:'reward_gift',chest:'reward_chest',crown:'reward_crown'};
+function Icon({n,s=24}){
+  const src=ICON_ASSET[n]&&asset(ICON_ASSET[n]);
+  if(src)return html`<img src=${src} width=${s} height=${s} alt="" style=${{objectFit:'contain'}} draggable="false"/>`;
+  return html`<svg viewBox="0 0 32 32" width=${s} height=${s} aria-hidden="true">${ICONS[n]||ICONS.star}</svg>`;
+}
+
+/* =========================================================
+   2. 遊戲資料設定
+   ========================================================= */
+const TILE_STYLE={2:['#fff8f0','#9b7d9f'],4:['#ffeedd','#9b7d9f'],8:['#ffd5c4','#a3606d'],16:['#ffbfd3','#9f4b6e'],32:['#ffa1c3','#fff'],64:['#ff7fac','#fff'],128:['#d9b8ff','#fff'],256:['#c19cff','#fff'],512:['#a47ef4','#fff'],1024:['#ffd36e','#8a5a12'],2048:['#ffb347','#fff']};
+const tileStyle=v=>{const t=TILE_STYLE[v]||['#7a5ad8','#fff'];return {background:t[0],color:t[1]}};
+const XP_TABLE={4:2,8:3,16:5,32:8,64:12,128:20,256:30,512:45,1024:65,2048:100};
+const xpFor=v=>XP_TABLE[v]||Math.round(v/20);
+const xpNeed=l=>Math.round(150*Math.pow(l,1.7)+100);
+
+const AFF_TIERS=[
+  {need:0,name:'初次見面',unlock:'基本對話'},
+  {need:40,name:'漸漸熟悉',unlock:'新對話：日常閒聊'},
+  {need:120,name:'好朋友',unlock:'害羞表情・可購買「睡衣」'},
+  {need:260,name:'閨蜜',unlock:'新對話：心事話題'},
+  {need:450,name:'特別的人',unlock:'特別事件：Mochi 的手作蛋糕'},
+  {need:700,name:'心意相通',unlock:'可購買「星夜禮服」'}
+];
+const affTierOf=a=>{let t=0;AFF_TIERS.forEach((x,i)=>{if(a>=x.need)t=i});return t};
+
+const ITEMS={
+  eraser:{name:'魔法橡皮擦',desc:'選擇一個方塊，把它消除。',how:'首次出現 4、隨機掉落',target:1},
+  hourglass:{name:'時光沙漏',desc:'讓棋盤回到上一步的狀態。',how:'首次出現 4、隨機掉落'},
+  converter:{name:'數字轉換器',desc:'選擇方塊，變成上一階或下一階的數字。升階只能升到你曾經合成過的數字。',how:'首次合成 128、隨機掉落',target:1},
+  clover:{name:'幸運四葉草',desc:'接下來 40 步的道具掉落率變成 2 倍。',how:'首次合成 128、隨機掉落'},
+  potion:{name:'經驗藥水',desc:'Mochi 立即獲得經驗值。',how:'隨機掉落、首次合成 32'},
+  coinbag:{name:'金幣袋',desc:'立即獲得 60 金幣。',how:'隨機掉落、首次合成 32'}
+};
+const ITEM_ORDER=['eraser','hourglass','converter','clover','potion','coinbag'];
+// 掉落權重（合計 100 = 每次掉落時各道具的機率 %）：越能直接改變棋盤的道具越稀有
+const DROP_W={coinbag:30,potion:26,clover:18,hourglass:13,eraser:9,converter:4};
+const DROP_TOTAL=Object.values(DROP_W).reduce((a,b)=>a+b,0);
+const dropPct=id=>Math.round(DROP_W[id]/DROP_TOTAL*100);
+const potionXp=l=>40+l*12;
+
+const ABILITIES=[
+  {id:'sweet',name:'甜甜能量',icon:'xp',max:3,desc:l=>`每次有效移動，經驗值額外 +${l}`},
+  {id:'lucky',name:'幸運少女',icon:'clover',max:3,desc:l=>`道具掉落率提升 ${l*60}%`},
+  {id:'magic',name:'魔法合成',icon:'coin',max:3,desc:l=>`每次合成額外獲得 ${l} 金幣`},
+  {id:'guard',name:'時光守護',icon:'hourglass',max:3,desc:()=>`立即獲得 1 次免費撤銷`},
+  {id:'heart',name:'愛心共鳴',icon:'heart',max:3,desc:l=>`合成 16 以上時，親密度 +${l}`},
+  {id:'crystal',name:'晶石收集',icon:'shard',max:3,desc:l=>`合成 128 以上時，星星碎片 +${l}、金幣 +${l*15}`},
+  {id:'star',name:'星光加倍',icon:'star',max:3,desc:l=>`合成得分提升 ${l*15}%`}
+];
+const ABIL=Object.fromEntries(ABILITIES.map(a=>[a.id,a]));
+const MILESTONES=[32,128,512,2048];
+
+const FIRSTS={
+  spawn4:{title:'新手禮物',reason:'第一次出現數字 4',icon:'gift',reward:{coins:50,items:{eraser:1,hourglass:1}}},
+  m16:{title:'閃亮金幣',reason:'第一次合成 16',icon:'coin',reward:{coins:40}},
+  m32:{title:'神秘道具',reason:'第一次合成 32',icon:'potion',reward:{randomItem:2}},
+  m64:{title:'Mochi 的小秘密',reason:'第一次合成 64',icon:'heart',reward:{aff:15},line:'first64'},
+  m128:{title:'稀有寶箱',reason:'第一次合成 128',icon:'chest',reward:{coins:120,items:{converter:1,clover:1}}},
+  m256:{title:'星星碎片',reason:'第一次合成 256',icon:'shard',reward:{shards:5}},
+  m512:{title:'魔法少女的證明',reason:'第一次合成 512',icon:'crown',reward:{shards:10,coins:300}},
+  m1024:{title:'晶石之心',reason:'第一次合成 1024',icon:'shard',reward:{shards:15}},
+  m2048:{title:'傳說之星',reason:'第一次合成 2048',icon:'crown',reward:{shards:40,coins:500}}
+};
+
+const OUTFITS=[
+  {id:'casual',name:'初始日常服',desc:'奶油色襯衫配淡紫色百褶裙。'},
+  {id:'pink',name:'粉色洋裝',desc:'蓬蓬的蕾絲洋裝，約會專用！',cost:{coins:300}},
+  {id:'pajama',name:'睡衣',desc:'軟綿綿的點點睡衣和睡帽。',cost:{coins:200},req:2},
+  {id:'winter',name:'冬日暖暖外套',desc:'毛毛滾邊外套和圍巾。',cost:{coins:150,shards:5}},
+  {id:'starlight',name:'星夜禮服',desc:'閃著金色星星的禮服。親密度達到「心意相通」後才能購買。',cost:{shards:15},req:5},
+  {id:'maid',name:'咖啡廳女僕裝',desc:'端著草莓蛋糕和拿鐵的粉色女僕裝。',cost:{coins:400}},
+  {id:'school',name:'學生制服',desc:'淡紫色水手服，提著掛星星吊飾的書包。',ach:'g30'},
+  {id:'swim',name:'夏日泳衣',desc:'條紋泳衣配草帽和游泳圈。',cost:{coins:250}}
+];
+const inSeason=o=>!o.season||o.season.includes(new Date().getMonth()+1);
+const FURN={
+  window:[{id:'window_day',name:'晴天窗'},{id:'window_night',name:'星空窗',cost:{coins:180}},{id:'window_sakura',name:'櫻花窗',cost:{shards:4}}],
+  bed:[{id:'bed_basic',name:'奶油小床'},{id:'bed_cloud',name:'雲朵床',cost:{coins:250}},{id:'bed_canopy',name:'紗幔公主床',cost:{shards:8}}],
+  desk:[{id:'desk_basic',name:'木頭書桌'},{id:'desk_white',name:'白色檯燈桌',cost:{coins:160}}],
+  chair:[{id:'chair_stool',name:'圓圓小凳'},{id:'chair_bunny',name:'兔耳椅',cost:{coins:140}}],
+  deco:[{id:'deco_plant',name:'小盆栽'},{id:'deco_bear',name:'熊熊布偶',cost:{coins:120}},{id:'deco_garland',name:'星星吊飾',cost:{coins:200}},{id:'deco_cake',name:'甜點架',cost:{shards:3}}]
+};
+const SLOT_NAMES={window:'窗戶',bed:'床',desk:'書桌',chair:'椅子',deco:'裝飾品'};
+
+// 「已解鎖」的最高數字：只算自然合成或生成出來的數字，轉換器變出來的不算
+const bt=s=>s.achievement.totals.bestTile;
+const unlockedMax=s=>Math.max(4,s.achievement.totals.bestTile);
+const bs=s=>Math.max(s.achievement.totals.bestScore,s.game.score);
+const ACHS=[
+  {id:'t32',name:'第一次合成 32',icon:'star',p:s=>[bt(s),32],reward:{coins:40}},
+  {id:'t128',name:'第一次合成 128',icon:'star',p:s=>[bt(s),128],reward:{coins:100}},
+  {id:'t512',name:'第一次合成 512',icon:'crown',p:s=>[bt(s),512],reward:{shards:5,coins:150}},
+  {id:'t2048',name:'傳說的 2048',icon:'crown',p:s=>[bt(s),2048],reward:{shards:20}},
+  {id:'s1000',name:'單局獲得 1000 分',icon:'coin',p:s=>[bs(s),1000],reward:{coins:60}},
+  {id:'s5000',name:'單局獲得 5000 分',icon:'coin',p:s=>[bs(s),5000],reward:{shards:3,coins:100}},
+  {id:'mv100',name:'累計移動 100 次',icon:'xp',p:s=>[s.achievement.totals.moves,100],reward:{coins:50}},
+  {id:'mv1000',name:'累計移動 1000 次',icon:'xp',p:s=>[s.achievement.totals.moves,1000],reward:{shards:3}},
+  {id:'mg500',name:'累計合成 500 次',icon:'star',p:s=>[s.achievement.totals.merges,500],reward:{coins:150}},
+  {id:'g10',name:'完成 10 局',icon:'gift',p:s=>[s.achievement.totals.games,10],reward:{coins:120}},
+  {id:'g30',name:'完成 30 局',icon:'dress',p:s=>[s.achievement.totals.games,30],reward:{coins:100,outfit:'school'}},
+  {id:'lv5',name:'Mochi 升到 5 級',icon:'heart',p:s=>[s.character.level,5],reward:{shards:2,coins:100}},
+  {id:'lv10',name:'Mochi 升到 10 級',icon:'heart',p:s=>[s.character.level,10],reward:{shards:5}},
+  {id:'af2',name:'親密度達到「好朋友」',icon:'heart',p:s=>[s.character.affTier,2],reward:{coins:100}},
+  {id:'af4',name:'親密度達到「特別的人」',icon:'heart',p:s=>[s.character.affTier,4],reward:{shards:5}},
+  {id:'wd3',name:'擁有 3 套服裝',icon:'dress',p:s=>[s.collection.outfits.length,3],reward:{shards:2}}
+];
+const QUESTS=[
+  {id:'moves',name:'完成 30 次有效移動',target:30,reward:{coins:30}},
+  {id:'merges',name:'合成 10 次',target:10,reward:{xp:30}},
+  {id:'m64',name:'合成一次 64',target:1,reward:{coins:40}},
+  {id:'xp',name:'獲得 100 經驗',target:100,reward:{coins:30,shards:1}},
+  {id:'talk',name:'和 Mochi 說說話 3 次',target:3,reward:{aff:5}}
+];
+
+const LINES={
+  start:['今天也要一起加油喔！','準備好了嗎？我們開始吧～','嘿嘿，這次一定能合出大數字！','我會在旁邊幫你加油的！'],
+  click0:['今天也要一起加油喔！','我想吃草莓蛋糕。','你好呀～我是 Mochi！','再陪我玩一下嘛。','今天的你也很棒喔！'],
+  click1:['今天天氣好好，晚上想去看星星。','你知道嗎？發光晶石在晚上會一閃一閃的！','嗯…剛剛差點睡著了，嘿嘿。','跟你一起玩，時間總是過得好快～'],
+  click2:['我、我才沒有一直在等你呢！','穿睡衣出現的話…會不會很奇怪？','你滑方塊的樣子好認真，好帥氣。'],
+  click3:['有時候會想，數字合在一起，就像我們一樣呢。','我偷偷把最喜歡的晶石藏在枕頭下喔。','只要你在，我就不怕輸！'],
+  click4:['謝謝你一直陪著我。','以後也要像現在這樣，一起玩好多好多局喔。','嘿嘿…被你這樣看著，有點害羞。'],
+  merge:['剛剛那個合成好厲害！','哇！好漂亮的合成！','就是這樣，繼續加油！','好耶～數字變大了！'],
+  big:['好、好大的數字！你是天才嗎！','閃閃發亮的！像晶石一樣！','我的心跳好快…太厲害了！'],
+  levelup:['我好像變得更厲害了！謝謝你～','升級了！要一起慶祝一下嗎？','感覺身體輕飄飄的，好開心！'],
+  overGood:['新紀錄！我們好棒！','這局超精彩的，再來一局好不好？'],
+  overBad:['沒關係，下次一定可以的！','嗚…差一點點，再陪我一局嘛。','就算沒破紀錄，我也有變強一點點喔！'],
+  item:['交給我吧！魔法發動～','嘿咻！','看我的～'],
+  drop:['咦？好像撿到東西了！','有寶物掉下來了！'],
+  sleepy:['呼啊…有點想睡了…','zzz…啊！我沒睡著喔！'],
+  feed:['草莓蛋糕！最喜歡你了！','好甜～謝謝你！','嗯嗯！這個好好吃！'],
+  first64:['64 耶！跟你說個秘密：我的夢想是收集一百顆發光晶石！'],
+  ability:['這個能力感覺很不錯！','好，就決定是你了！'],
+  shop:['新衣服！好看嗎？','嘿嘿，換上之後心情變好了～'],
+  room:['房間變得更可愛了！','謝謝你幫我布置～']
+};
+
+/* =========================================================
+   3. 2048 遊戲引擎（純函式，不含 UI）
+   ========================================================= */
+const DIRS=['left','right','up','down'];
+function toGrid(tiles){const g=[[],[],[],[]];tiles.forEach(t=>{g[t.r][t.c]=t});return g}
+function emptyCells(tiles){const g=toGrid(tiles),o=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!g[r][c])o.push([r,c]);return o}
+function spawnTile(G){
+  const cells=emptyCells(G.tiles);if(!cells.length)return null;
+  const [r,c]=cells[Math.floor(Math.random()*cells.length)];
+  const t={id:G.nextId++,v:Math.random()<0.1?4:2,r,c,n:1,m:0};
+  G.tiles.push(t);return t;
+}
+function slide(tiles,dir){
+  const g=toGrid(tiles),out=[],merges=[];let moved=false,gain=0;
+  for(let line=0;line<4;line++){
+    const cells=[];
+    for(let k=0;k<4;k++){
+      if(dir==='left')cells.push([line,k]);else if(dir==='right')cells.push([line,3-k]);
+      else if(dir==='up')cells.push([k,line]);else cells.push([3-k,line]);
+    }
+    const items=cells.map(([r,c])=>g[r][c]).filter(Boolean);
+    let pos=0,i=0;
+    while(i<items.length){
+      const a=items[i],b=items[i+1],[r,c]=cells[pos];
+      if(b&&b.v===a.v){
+        const nv=a.v*2;out.push({id:a.id,v:nv,r,c,n:0,m:1});
+        merges.push(nv);gain+=nv;moved=true;i+=2;   // 每個方塊一次移動只合併一次
+      }else{
+        if(a.r!==r||a.c!==c)moved=true;
+        out.push({id:a.id,v:a.v,r,c,n:0,m:0});i+=1;
+      }
+      pos++;
+    }
+  }
+  return {tiles:out,moved,merges,gain};
+}
+function canMove(tiles){
+  if(tiles.length<16)return true;
+  const g=toGrid(tiles);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=g[r][c].v;if((c<3&&g[r][c+1].v===v)||(r<3&&g[r+1][c].v===v))return true}
+  return false;
+}
+
+/* =========================================================
+   4. 存檔（版本管理）
+   ========================================================= */
+const SAVE_KEY='mochi-merge-save',SAVE_VERSION=3;
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function freshGame(){return {tiles:[],score:0,moves:0,merges:0,maxTile:0,xpGained:0,affGained:0,coinsGained:0,over:false,history:[],abilities:{},freeUndo:0,cloverMoves:0,milestones:[],nextId:1,result:null,achDuring:[]}}
+function defaults(){
+  let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  return {
+    v:SAVE_VERSION,
+    game:freshGame(),                                                     // gameState
+    character:{id:'mochi',level:1,xp:0,affection:0,affTier:0,outfit:'casual'}, // characterState
+    inventory:{coins:100,shards:0,items:{eraser:1,hourglass:2,converter:1,clover:0,potion:1,coinbag:0}}, // inventoryState
+    achievement:{firsts:{},done:{},claimed:{},events:{},totals:{moves:0,merges:0,games:0,bestScore:0,bestTile:0}}, // achievementState
+    collection:{outfits:['casual'],furniture:['window_day','bed_basic','desk_basic','chair_stool','deco_plant'],room:{window:'window_day',bed:'bed_basic',desk:'desk_basic',chair:'chair_stool',deco:['deco_plant']}}, // collectionState
+    settings:{sound:true,reduceMotion:rm,seenHelp:false},                                // settingsState
+    quests:{date:'',progress:{},claimed:{},clicks:0,feeds:0},
+    modals:[]
+  };
+}
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+function deepMerge(base,over){for(const k in over){if(isObj(base[k])&&isObj(over[k]))deepMerge(base[k],over[k]);else if(over[k]!==undefined)base[k]=over[k]}return base}
+// 存檔遷移：每次修改資料結構時在這裡加一步
+const MIGRATIONS={
+  1:d=>{ // v1 → v2：舊版把最高分放在 character.best
+    if(d.character&&d.character.best!=null){d.achievement=d.achievement||{};d.achievement.totals=d.achievement.totals||{};d.achievement.totals.bestScore=Math.max(d.achievement.totals.bestScore||0,d.character.best);delete d.character.best}
+    return d;
+  },
+  2:d=>{ // v2 → v3：裝飾品從單一一件改成可以同時擺好幾件
+    const r=d.collection&&d.collection.room;
+    if(r&&typeof r.deco==='string')r.deco=[r.deco];
+    return d;
+  }
+};
+const decosOf=room=>Array.isArray(room.deco)?room.deco:(room.deco?[room.deco]:[]);
+function migrate(raw){
+  if(!isObj(raw))return null;
+  let d=raw;let v=d.v||1;
+  while(v<SAVE_VERSION){if(MIGRATIONS[v])d=MIGRATIONS[v](d);v++}
+  d.v=SAVE_VERSION;
+  const m=deepMerge(defaults(),d);
+  if(!Array.isArray(m.game.tiles))m.game=freshGame();
+  if(!Array.isArray(m.modals))m.modals=[];
+  return m;
+}
+function loadSave(){try{const r=localStorage.getItem(SAVE_KEY);if(r)return migrate(JSON.parse(r))}catch(e){}return null}
+const PERSIST_KEYS=['v','savedAt','game','character','inventory','achievement','collection','settings','quests','modals'];
+const persistOf=s=>Object.fromEntries(PERSIST_KEYS.map(k=>[k,s[k]]));
+
+/* =========================================================
+   5. 遊戲狀態邏輯（reducer）
+   ========================================================= */
+let FXID=1;
+const fx=(s,o)=>s.fx.push({id:FXID++,...o});
+const toast=(s,text,icon='star')=>fx(s,{kind:'toast',text,icon});
+const sound=(s,name)=>fx(s,{kind:'sound',name});
+
+function motion(s,name){s.charUI.motion=name;s.charUI.motionId=(s.charUI.motionId||0)+1}
+function setExpr(s,expr,dur=2400){s.charUI.expr=expr;s.charUI.exprId++;s.charUI.exprDur=dur}
+function say(s,pool,expr,dur){
+  const arr=LINES[pool];if(!arr)return;
+  const rec=s.charUI.recent[pool]||[];
+  let opts=arr.map((_,i)=>i).filter(i=>!rec.includes(i));if(!opts.length)opts=arr.map((_,i)=>i);
+  const i=opts[Math.floor(Math.random()*opts.length)];
+  s.charUI.recent[pool]=[...rec,i].slice(-Math.max(0,Math.min(3,arr.length-1)));
+  s.charUI.bubble=arr[i];s.charUI.bubbleId++;
+  if(expr)setExpr(s,expr,dur);
+}
+function sayClick(s){
+  const t=Math.min(s.character.affTier,4);
+  const pools=[];for(let i=0;i<=t;i++)pools.push('click'+i);
+  const pool=Math.random()<0.6?pools[pools.length-1]:pools[Math.floor(Math.random()*pools.length)];
+  say(s,pool,s.character.affTier>=2&&Math.random()<0.45?'love':'happy');
+}
+function qp(s,key,n){s.quests.progress[key]=(s.quests.progress[key]||0)+n}
+
+function addXp(s,n){
+  if(n<=0)return;const c=s.character;c.xp+=n;qp(s,'xp',n);
+  while(c.xp>=xpNeed(c.level)){
+    c.xp-=xpNeed(c.level);const from=c.level;c.level++;
+    const coins=40+c.level*10;s.inventory.coins+=coins;
+    s.modals.push({type:'levelup',from,to:c.level,coins});motion(s,'cheer');
+    say(s,'levelup','love',3500);sound(s,'levelup');
+  }
+}
+function addAff(s,n){
+  if(n<=0)return;const c=s.character;c.affection+=n;
+  const t=affTierOf(c.affection);
+  while(c.affTier<t){
+    c.affTier++;const T=AFF_TIERS[c.affTier];
+    const m={type:'reward',icon:'heart',title:`親密度提升：${T.name}`,reason:`解鎖：${T.unlock}`,gains:{}};
+    if(c.affTier===4){s.inventory.shards+=5;m.gains={shards:5};m.line='謝謝你一直陪著我…這是我親手做的蛋糕，請收下！'}
+    s.modals.push(m);sound(s,'reward');
+  }
+}
+function randomItem(){let x=Math.random()*DROP_TOTAL;for(const k in DROP_W){x-=DROP_W[k];if(x<0)return k}return 'potion'}
+// 發放獎勵：回傳實際內容（顯示用）
+function grant(s,rw){
+  const g={};const inv=s.inventory;
+  if(rw.coins){inv.coins+=rw.coins;g.coins=rw.coins}
+  if(rw.shards){inv.shards+=rw.shards;g.shards=rw.shards}
+  const items={...(rw.items||{})};
+  for(let i=0;i<(rw.randomItem||0);i++){const k=randomItem();items[k]=(items[k]||0)+1}
+  for(const k in items){inv.items[k]=(inv.items[k]||0)+items[k]}
+  if(Object.keys(items).length)g.items=items;
+  if(rw.xp){addXp(s,rw.xp);g.xp=rw.xp}
+  if(rw.aff){addAff(s,rw.aff);g.aff=rw.aff}
+  if(rw.outfit&&!s.collection.outfits.includes(rw.outfit)){s.collection.outfits.push(rw.outfit);g.outfit=rw.outfit}
+  return g;
+}
+function sumRewards(list){
+  const t={};list.forEach(r=>{for(const k in r){if(k==='items'){t.items=t.items||{};for(const i in r.items)t.items[i]=(t.items[i]||0)+r.items[i]}else t[k]=(t[k]||0)+r[k]}});return t;
+}
+function firstReward(s,key){
+  const A=s.achievement;if(A.firsts[key])return;A.firsts[key]=Date.now(); // 永久記錄，只能領一次
+  const F=FIRSTS[key];
+  const m={type:'reward',icon:F.icon,title:F.title,reason:F.reason,gains:{}};
+  s.modals.push(m);              // 先排入佇列，等級提升等視窗會排在後面
+  m.gains=grant(s,F.reward);
+  if(F.line){m.line=LINES[F.line][0];say(s,F.line,'love',4000)}
+  sound(s,'reward');
+}
+function checkAch(s){
+  ACHS.forEach(a=>{
+    if(s.achievement.done[a.id])return;
+    const [cur,t]=a.p(s);
+    if(cur>=t){s.achievement.done[a.id]=Date.now();if(!s.game.over&&s.game.moves>0)s.game.achDuring.push(a.name);toast(s,`成就達成：${a.name}`,'crown');sound(s,'reward')}
+  });
+}
+function newGame(s){
+  s.game=freshGame();spawnTile(s.game);spawnTile(s.game);
+  if(s.game.tiles.some(t=>t.v===4))firstReward(s,'spawn4');
+  s.ui.target=null;s.ui.convertTile=null;
+  say(s,'start','happy');
+}
+function abilityChoices(G){
+  const pool=ABILITIES.filter(a=>(G.abilities[a.id]||0)<a.max).map(a=>a.id);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return pool.slice(0,3); // 三個不同的能力
+}
+function snapshot(G){return {tiles:G.tiles.map(t=>({...t,n:0,m:0})),score:G.score,moves:G.moves,merges:G.merges,maxTile:G.maxTile}}
+function endGame(s){
+  const G=s.game;if(G.over)return;G.over=true;
+  const T=s.achievement.totals;const isBest=G.score>T.bestScore&&G.score>0;
+  T.games++;if(G.score>T.bestScore)T.bestScore=G.score;
+  const bonus={xp:10+Math.floor(G.score/80),aff:3+Math.floor(G.score/700),coins:15+Math.floor(G.score/40)+(G.maxTile>=256?25:0)};
+  s.inventory.coins+=bonus.coins;G.coinsGained+=bonus.coins;
+  G.xpGained+=bonus.xp;G.affGained+=bonus.aff;
+  addXp(s,bonus.xp);addAff(s,bonus.aff);
+  checkAch(s);
+  G.result={score:G.score,maxTile:G.maxTile,merges:G.merges,moves:G.moves,xp:G.xpGained,aff:G.affGained,coins:G.coinsGained,best:isBest,ach:[...G.achDuring],bonus};
+  say(s,isBest?'overGood':'overBad',isBest?'excited':'sad',4500);motion(s,isBest?'cheer':'droop');
+  G.result.line=s.charUI.bubble;
+  s.modals.push({type:'result'});sound(s,'over');
+}
+function dailyCheck(s){
+  const t=today();
+  if(s.quests.date!==t)s.quests={date:t,progress:{},claimed:{},clicks:0,feeds:0};
+  const d=new Date(),md=t.slice(5),y=d.getFullYear(),E=s.achievement.events;
+  const EV={'12-24':['聖誕夜驚喜','聖誕節活動',{coins:100,shards:3},'聖誕快樂！我在襪子裡放了晶石喔～'],'12-25':['聖誕夜驚喜','聖誕節活動',{coins:100,shards:3},'聖誕快樂！我在襪子裡放了晶石喔～'],'01-01':['新年福袋','新年活動',{coins:200,items:{clover:1}},'新年快樂！今年也請多多指教！'],'05-20':['Mochi 的生日','Mochi 生日活動',{shards:5,items:{potion:2}},'今天是我的生日！你記得陪我，好開心！']};
+  const ev=EV[md];const key=ev&&(ev[0]+'-'+y);
+  if(ev&&!E[key]){E[key]=Date.now();const m={type:'reward',icon:'gift',title:ev[0],reason:ev[1],line:ev[3],gains:{}};s.modals.push(m);m.gains=grant(s,ev[2])}
+}
+
+function reducer(state,a){
+  if(a.type==='CLEAR_FX'){const ids=new Set(a.ids);return {...state,fx:state.fx.filter(f=>!ids.has(f.id))}}
+  if(a.type==='IDLE_MOTION'){const c=state.charUI;if(c.expr!=='idle'||state.modals.length)return state;const opts=['tilt','sway','peek','bounce'];return {...state,charUI:{...c,motion:opts[Math.floor(Math.random()*opts.length)],motionId:(c.motionId||0)+1}}}
+  if(a.type==='EXPR_RESET'){if(state.charUI.exprId!==a.id||state.charUI.expr==='idle')return state;return {...state,charUI:{...state.charUI,expr:'idle'}}}
+  const s=structuredClone(state);
+  const G=s.game,inv=s.inventory,C=s.character;
+  if(a.type!=='MOVE')s.ui.float=null;
+  switch(a.type){
+    case 'MOVE':{
+      if(G.over||s.modals.length||s.ui.target||s.ui.convertTile)return state;
+      const res=slide(G.tiles,a.dir);
+      if(!res.moved)return state; // 無效移動：不生成新方塊
+      G.history.push(snapshot(G));if(G.history.length>5)G.history.shift();
+      G.tiles=res.tiles;
+      const ab=G.abilities;
+      const gain=Math.round(res.gain*(1+0.15*(ab.star||0)));
+      G.score+=gain;G.moves++;G.merges+=res.merges.length;
+      const T=s.achievement.totals;T.moves++;T.merges+=res.merges.length;
+      qp(s,'moves',1);qp(s,'merges',res.merges.length);
+      if(res.merges.includes(64))qp(s,'m64',1);
+      let xp=1+(ab.sweet||0),aff=G.moves%10===0?1:0,coins=0,shards=0;
+      res.merges.forEach(v=>{
+        xp+=xpFor(v);
+        if(v>=32)aff+=1;
+        if(ab.heart&&v>=16)aff+=ab.heart;
+        if(ab.magic)coins+=ab.magic;
+        if(ab.crystal&&v>=128){shards+=ab.crystal;coins+=15*ab.crystal}
+      });
+      // 道具掉落（每步最多一個）
+      const big=res.merges.filter(v=>v>=8);
+      if(big.length){
+        const chance=0.014*big.length*(1+0.6*(ab.lucky||0))*(G.cloverMoves>0?2:1);
+        if(Math.random()<chance){const k=randomItem();inv.items[k]++;toast(s,`掉落道具：${ITEMS[k].name}`,k);sound(s,'item');if(Math.random()<0.5)say(s,'drop','surprised')}
+      }
+      if(G.cloverMoves>0)G.cloverMoves--;
+      inv.coins+=coins;inv.shards+=shards;G.coinsGained+=coins;G.xpGained+=xp;G.affGained+=aff;
+      const maxMerge=res.merges.length?Math.max(...res.merges):0;
+      // 首次合成獎勵
+      res.merges.slice().sort((x,y)=>x-y).forEach(v=>{if(FIRSTS['m'+v])firstReward(s,'m'+v)});
+      const sp=spawnTile(G);
+      if(sp&&sp.v===4)firstReward(s,'spawn4');
+      G.maxTile=Math.max(G.maxTile,...G.tiles.map(t=>t.v));
+      const natural=Math.max(0,...res.merges,sp?sp.v:0);
+      if(natural>T.bestTile)T.bestTile=natural;
+      addXp(s,xp);addAff(s,aff);
+      // 里程碑：能力三選一
+      MILESTONES.forEach(m=>{if(res.merges.includes(m)&&!G.milestones.includes(m)){G.milestones.push(m);const ch=abilityChoices(G);if(ch.length)s.modals.push({type:'ability',milestone:m,choices:ch})}});
+      // 角色反應
+      if(maxMerge>=128){say(s,'big',Math.random()<0.5?'excited':'surprised',3000);motion(s,'spin')}
+      else if(maxMerge>=32){if(Math.random()<0.3)say(s,'merge','happy');motion(s,'bounce')}
+      else if(maxMerge>=16)setExpr(s,'happy',1200);
+      s.charUI.lastAct=Date.now();
+      sound(s,res.merges.length?'merge':'move');
+      if(gain>0)s.ui.float={id:FXID++,v:gain};
+      checkAch(s);
+      if(!canMove(G.tiles))endGame(s);
+      return s;
+    }
+    case 'NEW_GAME':newGame(s);s.modals=s.modals.filter(m=>m.type!=='result'&&m.type!=='ability');s.ui.tab='game';sound(s,'tab');return s;
+    case 'PICK_ABILITY':{
+      const m=s.modals[0];if(!m||m.type!=='ability'||!m.choices.includes(a.id))return state;
+      G.abilities[a.id]=(G.abilities[a.id]||0)+1;if(a.id==='guard')G.freeUndo++;
+      s.modals.shift();say(s,'ability','excited');motion(s,'bounce');sound(s,'reward');return s;
+    }
+    case 'DISMISS':s.modals.shift();sound(s,'tab');return s;
+    case 'GO_RAISE':s.modals.shift();s.ui.tab='raise';return s;
+    case 'SHOW_RESULT':if(G.result&&!s.modals.some(m=>m.type==='result'))s.modals.push({type:'result'});return s;
+    case 'USE_ITEM':{
+      const id=a.id;if(G.over||s.modals.length)return state;
+      if(id==='hourglass'){
+        if(!G.history.length){toast(s,'已經沒有可以回到的上一步了','hourglass');return s}
+        if(G.freeUndo>0)G.freeUndo--;else if(inv.items.hourglass>0)inv.items.hourglass--;else return state;
+        const p=G.history.pop();Object.assign(G,p);
+        s.ui.target=null;s.ui.convertTile=null;
+        toast(s,'時光倒流～回到上一步','hourglass');sound(s,'undo');say(s,'item','happy');motion(s,'wiggle');return s;
+      }
+      if(!(inv.items[id]>0))return state;
+      if(ITEMS[id].target){
+        if(s.ui.target===id){s.ui.target=null;s.ui.convertTile=null;return s}
+        if(id==='eraser'&&G.tiles.length<2){toast(s,'方塊太少，先留著吧','eraser');return s}
+        s.ui.target=id;s.ui.convertTile=null;sound(s,'tab');return s;
+      }
+      inv.items[id]--;
+      if(id==='clover'){G.cloverMoves+=40;toast(s,'幸運四葉草：接下來 40 步掉落率 ×2','clover')}
+      if(id==='potion'){const n=potionXp(C.level);G.xpGained+=n;addXp(s,n);toast(s,`經驗藥水：經驗 +${n}`,'potion')}
+      if(id==='coinbag'){inv.coins+=60;G.coinsGained+=60;toast(s,'金幣袋：金幣 +60','coinbag')}
+      sound(s,'item');say(s,'item','happy');motion(s,'wiggle');checkAch(s);return s;
+    }
+    case 'SELECT_TILE':{
+      const t=G.tiles.find(x=>x.id===a.id);if(!t||!s.ui.target)return state;
+      if(s.ui.target==='eraser'){
+        if(!(inv.items.eraser>0))return state;
+        G.history.push(snapshot(G));if(G.history.length>5)G.history.shift();
+        inv.items.eraser--;G.tiles=G.tiles.filter(x=>x.id!==a.id);s.ui.target=null;
+        toast(s,`消除了 ${t.v}！`,'eraser');sound(s,'item');say(s,'item','happy');motion(s,'wiggle');return s;
+      }
+      s.ui.convertTile=a.id;return s;
+    }
+    case 'CONVERT':{
+      const t=G.tiles.find(x=>x.id===s.ui.convertTile);if(!t||!(inv.items.converter>0))return state;
+      if(a.dir==='down'&&t.v<=2)return state;
+      if(a.dir==='up'&&t.v*2>unlockedMax(s)){toast(s,`還沒解鎖 ${t.v*2}，先靠合成做出來吧！`,'converter');return s}
+      G.history.push(snapshot(G));if(G.history.length>5)G.history.shift();
+      inv.items.converter--;t.v=a.dir==='up'?t.v*2:t.v/2;t.m=1;t.n=0;
+      G.maxTile=Math.max(...G.tiles.map(x=>x.v));
+      s.ui.target=null;s.ui.convertTile=null;
+      toast(s,`方塊變成了 ${t.v}！`,'converter');sound(s,'item');say(s,'item','excited');motion(s,'wiggle');
+      if(!canMove(G.tiles))endGame(s);
+      return s;
+    }
+    case 'CANCEL_TARGET':s.ui.target=null;s.ui.convertTile=null;return s;
+    case 'CLICK_CHAR':{
+      sayClick(s);qp(s,'talk',1);s.charUI.lastAct=Date.now();motion(s,'hop');
+      const now=Date.now();
+      if(now-(s.charUI.lastAffClick||0)>4000&&s.quests.clicks<15){s.quests.clicks++;s.charUI.lastAffClick=now;addAff(s,1)}
+      sound(s,'pop');return s;
+    }
+    case 'FEED':{
+      if(inv.coins<30||s.quests.feeds>=3)return state;
+      inv.coins-=30;s.quests.feeds++;addAff(s,6);say(s,'feed','love',3000);motion(s,'cheer');sound(s,'reward');toast(s,'送出草莓蛋糕：親密度 +6','cake');checkAch(s);return s;
+    }
+    case 'BUY_OUTFIT':{
+      const o=OUTFITS.find(x=>x.id===a.id);if(!o||s.collection.outfits.includes(o.id))return state;
+      if(o.req&&C.affTier<o.req)return state;
+      if(o.ach||!inSeason(o))return state;
+      const c=o.cost||{};if(inv.coins<(c.coins||0)||inv.shards<(c.shards||0))return state;
+      inv.coins-=c.coins||0;inv.shards-=c.shards||0;s.collection.outfits.push(o.id);C.outfit=o.id;
+      toast(s,`解鎖服裝：${o.name}`,'dress');sound(s,'reward');say(s,'shop','love');motion(s,'spin');checkAch(s);return s;
+    }
+    case 'EQUIP_OUTFIT':if(!s.collection.outfits.includes(a.id))return state;C.outfit=a.id;say(s,'shop','happy');motion(s,'spin');sound(s,'tab');return s;
+    case 'BUY_FURN':{
+      const f=FURN[a.slot].find(x=>x.id===a.id);if(!f||s.collection.furniture.includes(f.id))return state;
+      const c=f.cost||{};if(inv.coins<(c.coins||0)||inv.shards<(c.shards||0))return state;
+      inv.coins-=c.coins||0;inv.shards-=c.shards||0;s.collection.furniture.push(f.id);
+      if(a.slot==='deco'){const d=decosOf(s.collection.room);if(!d.includes(f.id))d.push(f.id);s.collection.room.deco=d}else s.collection.room[a.slot]=f.id;
+      motion(s,'hop');
+      toast(s,`獲得家具：${f.name}`,'star');sound(s,'reward');say(s,'room','happy');return s;
+    }
+    case 'EQUIP_FURN':{
+      if(!s.collection.furniture.includes(a.id))return state;
+      if(a.slot==='deco'){const d=decosOf(s.collection.room);const i=d.indexOf(a.id);if(i>=0)d.splice(i,1);else d.push(a.id);s.collection.room.deco=d}
+      else s.collection.room[a.slot]=a.id;
+      motion(s,'hop');sound(s,'tab');return s;
+    }
+    case 'CLAIM_ACH':{
+      const A=s.achievement;if(!A.done[a.id]||A.claimed[a.id])return state;
+      A.claimed[a.id]=Date.now();const ac=ACHS.find(x=>x.id===a.id);grant(s,ac.reward);toast(s,`領取成就獎勵：${ac.name}`,'crown');sound(s,'reward');return s;
+    }
+    case 'CLAIM_ALL_ACH':{
+      const A=s.achievement;const ready=ACHS.filter(x=>A.done[x.id]&&!A.claimed[x.id]);if(!ready.length)return state;
+      const tot={coins:0,shards:0,xp:0,aff:0};
+      ready.forEach(x=>{A.claimed[x.id]=Date.now();for(const k in tot)tot[k]+=x.reward[k]||0});
+      const rw={};for(const k in tot)if(tot[k])rw[k]=tot[k];
+      const ofs=ready.map(x=>x.reward.outfit).filter(Boolean);if(ofs.length)rw.outfit=ofs[0];
+      const m={type:'reward',icon:'crown',title:`領取 ${ready.length} 個成就獎勵`,reason:ready.map(x=>x.name).join('、'),gains:{}};
+      s.modals.push(m);m.gains=grant(s,rw);sound(s,'reward');return s;
+    }
+    case 'CLAIM_ALL_QUEST':{
+      const Q=s.quests,list=QUESTS.filter(q=>!Q.claimed[q.id]&&(Q.progress[q.id]||0)>=q.target);if(!list.length)return state;
+      list.forEach(q=>{Q.claimed[q.id]=true});
+      const m={type:'reward',icon:'gift',title:'一鍵領取完成',reason:`完成了 ${list.length} 個每日任務`,gains:{}};s.modals.push(m);
+      m.gains=grant(s,sumRewards(list.map(q=>q.reward)));sound(s,'reward');say(s,'merge','happy');checkAch(s);return s;
+    }
+    case 'CLAIM_QUEST':{
+      const q=QUESTS.find(x=>x.id===a.id);if(!q||s.quests.claimed[q.id]||(s.quests.progress[q.id]||0)<q.target)return state;
+      s.quests.claimed[q.id]=true;grant(s,q.reward);toast(s,`任務完成：${q.name}`,'gift');sound(s,'reward');checkAch(s);return s;
+    }
+    case 'SET':s.settings[a.key]=a.val;return s;
+    case 'LOAD':{const f=initState(a.save);f.ui.tab=s.ui.tab;f.charUI.bubble='存檔讀取完成！歡迎回來～';return f}
+    case 'RESET_ALL':{const f=initState(null);f.ui.tab='game';return f}
+    case 'TAB':if(s.ui.tab===a.tab)return state;s.ui.tab=a.tab;s.ui.target=null;s.ui.convertTile=null;sound(s,'tab');return s;
+    case 'SLEEPY':if(s.charUI.expr!=='idle'||s.modals.length)return state;say(s,'sleepy','sleepy',7000);s.charUI.lastAct=Date.now();return s;
+    case 'DAILY':{const before=s.quests.date;dailyCheck(s);if(before===s.quests.date&&!s.modals.length)return state;return s}
+    default:return state;
+  }
+}
+function initState(saved){
+  const s=saved||defaults();
+  s.ui={tab:'game',target:null,convertTile:null,float:null};
+  s.charUI={motion:'',motionId:0,expr:'idle',exprId:1,exprDur:2000,bubble:'歡迎回來～今天也一起玩吧！',bubbleId:1,recent:{},lastAct:Date.now(),lastAffClick:0};
+  s.fx=[];
+  if(!s.game.tiles.length)newGame(s);
+  s.game.tiles.forEach(t=>{t.n=0;t.m=0});
+  dailyCheck(s);
+  return s;
+}
+
+/* =========================================================
+   6. 音效（Web Audio，簡易合成）
+   ========================================================= */
+const SOUNDS={
+  move:[[330,0,.05,'sine',.05]],
+  merge:[[523,0,.07,'triangle',.08],[784,.05,.1,'triangle',.07]],
+  item:[[660,0,.08,'sine',.08],[990,.07,.12,'sine',.07]],
+  reward:[[523,0,.1,'triangle',.09],[659,.08,.1,'triangle',.09],[784,.16,.1,'triangle',.09],[1047,.24,.2,'triangle',.08]],
+  levelup:[[392,0,.12,'square',.05],[523,.1,.12,'square',.05],[659,.2,.12,'square',.05],[784,.3,.3,'triangle',.08]],
+  tab:[[880,0,.04,'sine',.04]],
+  pop:[[700,0,.06,'sine',.07],[900,.04,.06,'sine',.05]],
+  undo:[[784,0,.08,'sine',.07],[523,.07,.12,'sine',.07]],
+  over:[[523,0,.15,'triangle',.07],[440,.14,.15,'triangle',.07],[349,.28,.3,'triangle',.07]]
+};
+const Sfx={ctx:null,on:true,play(name){
+  if(!this.on)return;
+  try{
+    if(!this.ctx)this.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=this.ctx;if(ctx.state==='suspended')ctx.resume();
+    (SOUNDS[name]||[]).forEach(([f,t,d,type,vol])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+      const st=ctx.currentTime+t;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+d);
+      o.connect(g).connect(ctx.destination);o.start(st);o.stop(st+d+.02);
+    });
+  }catch(e){}
+}};
+
+/* =========================================================
+   7. UI 元件
+   ========================================================= */
+const fmt=n=>n.toLocaleString('zh-TW');
+function Gains({g}){
+  const out=[];
+  if(g.coins)out.push(html`<span className="gain" key="c"><${Icon} n="coin" s=${22}/>+${g.coins}</span>`);
+  if(g.shards)out.push(html`<span className="gain" key="s"><${Icon} n="shard" s=${22}/>+${g.shards}</span>`);
+  if(g.xp)out.push(html`<span className="gain" key="x"><${Icon} n="xp" s=${22}/>經驗 +${g.xp}</span>`);
+  if(g.aff)out.push(html`<span className="gain" key="a"><${Icon} n="heart" s=${22}/>親密度 +${g.aff}</span>`);
+  if(g.items)for(const k in g.items)out.push(html`<span className="gain" key=${k}><${Icon} n=${k} s=${22}/>${ITEMS[k].name} ×${g.items[k]}</span>`);
+  if(g.outfit)out.push(html`<span className="gain" key="o"><${Icon} n="dress" s=${22}/>服裝：${OUTFITS.find(o=>o.id===g.outfit).name}</span>`);
+  return out.length?html`<div className="gains">${out}</div>`:null;
+}
+function Cost({c}){
+  if(!c)return html`<span className="muted">免費</span>`;
+  return html`<span className="cost">${c.coins?html`<span><${Icon} n="coin" s=${18}/>${c.coins}</span>`:null}${c.shards?html`<span><${Icon} n="shard" s=${18}/>${c.shards}</span>`:null}</span>`;
+}
+const canAfford=(inv,c)=>!c||(inv.coins>=(c.coins||0)&&inv.shards>=(c.shards||0));
+
+function Sprite({s,dispatch,expr,outfit}){
+  const e=expr||s.charUI.expr,o=outfit||s.character.outfit;
+  return html`<button className="sprite" onClick=${()=>dispatch({type:'CLICK_CHAR'})} aria-label="和 Mochi 互動">
+    <div className="float-wrap"><div className=${'motion m-'+(s.charUI.motion||'')} key=${'m'+s.charUI.motionId}><div className="react" key=${e+s.charUI.exprId}><${CharacterArt} expr=${e} outfit=${o}/></div></div></div>
+    <div className="sprite-shadow"></div>
+  </button>`;
+}
+function Bars({s}){
+  const C=s.character,need=xpNeed(C.level),t=C.affTier,cur=AFF_TIERS[t],nxt=AFF_TIERS[t+1];
+  const ap=nxt?((C.affection-cur.need)/(nxt.need-cur.need))*100:100;
+  return html`<div>
+    <div className="barlab"><span>經驗值</span><span className="num">${fmt(C.xp)} / ${fmt(need)}</span></div>
+    <div className="bar"><i style=${{width:Math.min(100,C.xp/need*100)+'%'}}></i></div>
+    <div className="barlab"><span>親密度・${cur.name}</span><span className="num">${nxt?`${C.affection} / ${nxt.need}`:'MAX'}</span></div>
+    <div className="bar aff"><i style=${{width:Math.min(100,ap)+'%'}}></i></div>
+  </div>`;
+}
+function Stage({s,dispatch}){
+  const C=s.character;
+  return html`<div className="card stage">
+    <${Sprite} s=${s} dispatch=${dispatch}/>
+    <div>
+      <div className="bubble" key=${s.charUI.bubbleId}>${s.charUI.bubble}</div>
+      <div className="namerow"><b>${CHARACTERS[C.id].name}</b><span className="lv">Lv.${C.level}</span><span className="tier">♥ ${AFF_TIERS[C.affTier].name}</span></div>
+      <${Bars} s=${s}/>
+    </div>
+  </div>`;
+}
+
+function Board({s,dispatch,move,size,wrapRef}){
+  const G=s.game,target=s.ui.target,start=useRef(null);
+  const down=e=>{if(target||G.over||(e.target.closest&&e.target.closest('button')))return;start.current={x:e.clientX,y:e.clientY,id:e.pointerId};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}};
+  const up=e=>{
+    const st=start.current;start.current=null;if(!st||st.id!==e.pointerId)return;
+    const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.max(Math.abs(dx),Math.abs(dy))<26)return;
+    move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')); // 一次滑動只觸發一次
+  };
+  const f=s.ui.float;
+  return html`<div className="board-wrap" ref=${wrapRef} style=${size?{width:size+'px'}:null}>
+    ${f&&html`<div className="floatsc" key=${f.id}>+${f.v}</div>`}
+    <div className=${'board'+(target?' picking':'')} onPointerDown=${down} onPointerUp=${up} onPointerCancel=${()=>{start.current=null}} role="application" aria-label="2048 棋盤，可用方向鍵、WASD 或滑動操作">
+      <div className="cells">${Array.from({length:16},(_,i)=>html`<i key=${i}></i>`)}</div>
+      <div className="tiles">
+        ${G.tiles.map(t=>{
+          const d=String(t.v).length,cls='tile'+(t.n?' new':'')+(t.m?' pop':'')+(d>=3?' d'+Math.min(d,5):'')+(t.v>=1024?' glow':t.v>=128?' glow2':'');
+          return html`<div key=${t.id} className=${'tp'+(t.m?' mg':'')} style=${{transform:`translate(calc(${t.c} * (100% + var(--gap))), calc(${t.r} * (100% + var(--gap))))`}} onClick=${target?()=>dispatch({type:'SELECT_TILE',id:t.id}):undefined}>
+            <div key=${t.v+'-'+(t.m?G.moves:0)} className=${cls} style=${tileStyle(t.v)}>${t.v}</div>
+          </div>`;
+        })}
+      </div>
+      ${G.over&&!s.modals.length&&html`<div className="over"><b>Game Over</b><div className="muted">本局 ${fmt(G.score)} 分</div><div className="mrow"><button className="btn soft sm" onClick=${()=>dispatch({type:'SHOW_RESULT'})}>查看結算</button><button className="btn sm" onClick=${()=>dispatch({type:'NEW_GAME'})}>再玩一局</button></div></div>`}
+    </div>
+  </div>`;
+}
+
+function ItemBar({s,dispatch}){
+  const G=s.game,inv=s.inventory,dis=G.over||s.modals.length>0;
+  return html`<div className="items">${ITEM_ORDER.map(id=>{
+    const n=inv.items[id]||0,free=id==='hourglass'?G.freeUndo:0;
+    const off=dis||(n<=0&&!free)||(id==='hourglass'&&!G.history.length);
+    return html`<button key=${id} className=${'item'+(s.ui.target===id?' sel':'')} disabled=${off} onClick=${()=>dispatch({type:'USE_ITEM',id})} title=${ITEMS[id].desc} aria-label=${`${ITEMS[id].name}，剩 ${n} 個`}>
+      <${Icon} n=${id} s=${30}/><span>${ITEMS[id].name.replace(/^(魔法|時光|數字|幸運|經驗)/,'')}</span>
+      <span className="cnt">${n}</span>${free?html`<span className="free">免費×${free}</span>`:null}
+    </button>`;
+  })}</div>`;
+}
+function Abilities({G}){
+  const ks=Object.keys(G.abilities);
+  if(!ks.length&&!G.cloverMoves)return html`<div className="muted" style=${{textAlign:'center'}}>合成 32、128、512 時可以選擇本局能力</div>`;
+  return html`<div className="chips">
+    ${ks.map(k=>html`<span className="chip" key=${k} title=${ABIL[k].desc(G.abilities[k])}><${Icon} n=${ABIL[k].icon} s=${20}/>${ABIL[k].name} <b>Lv${G.abilities[k]}</b></span>`)}
+    ${G.cloverMoves>0&&html`<span className="chip"><${Icon} n="clover" s=${20}/>幸運 <b>${G.cloverMoves} 步</b></span>`}
+  </div>`;
+}
+function QuestList({s,dispatch,compact}){
+  const Q=s.quests,ready=QUESTS.filter(q=>!Q.claimed[q.id]&&(Q.progress[q.id]||0)>=q.target).length;
+  return html`<div className="qlist">
+    ${ready>1&&html`<button className="btn gold sm claimq" onClick=${()=>dispatch({type:'CLAIM_ALL_QUEST'})}>一鍵領取（${ready}）</button>`}
+    ${QUESTS.map(q=>{
+    const p=Math.min(Q.progress[q.id]||0,q.target),ok=p>=q.target,cl=Q.claimed[q.id];
+    return html`<div className=${'q'+(cl?' done':'')} key=${q.id}>
+      <div style=${{fontSize:compact?'14px':'15px'}}>${q.name}</div>
+      <div className="bar"><i style=${{width:p/q.target*100+'%'}}></i></div>
+      <div className="rw"><span className="num">${p}/${q.target}</span><${Gains2} r=${q.reward}/></div>
+      <button className=${'btn sm '+(ok&&!cl?'gold':'soft')} disabled=${!ok||cl} onClick=${()=>dispatch({type:'CLAIM_QUEST',id:q.id})}>${cl?'已領取':ok?'領取':'進行中'}</button>
+    </div>`;
+  })}</div>`;
+}
+function Gains2({r}){return html`<span className="cost" style=${{fontSize:'12px'}}>${r.outfit?html`<span><${Icon} n="dress" s=${15}/>${OUTFITS.find(o=>o.id===r.outfit).name}</span>`:null}${r.coins?html`<span><${Icon} n="coin" s=${15}/>${r.coins}</span>`:null}${r.shards?html`<span><${Icon} n="shard" s=${15}/>${r.shards}</span>`:null}${r.xp?html`<span><${Icon} n="xp" s=${15}/>${r.xp}</span>`:null}${r.aff?html`<span><${Icon} n="heart" s=${15}/>${r.aff}</span>`:null}</span>`}
+
+function GamePage({s,dispatch,move,askNew}){
+  const G=s.game,T=s.achievement.totals;
+  const t=s.ui.target,ct=s.ui.convertTile&&G.tiles.find(x=>x.id===s.ui.convertTile);
+  // 手機：依螢幕高度算出棋盤大小，讓遊戲畫面剛好一屏、不需要捲動（避免捲動時誤滑到棋盤）
+  const foldS=s.settings.foldStats!==false,foldI=s.settings.foldItems!==false; // 手機版預設收起
+  const wrapRef=useRef(null);const [size,setSize]=useState(null);const [extra,setExtra]=useState(0);
+  const abilKey=Object.keys(G.abilities).length+'-'+(G.cloverMoves>0);
+  useLayoutEffect(()=>{
+    const root=document.documentElement;
+    const calc=()=>{
+      const el=wrapRef.current,nav=document.querySelector('.nav');
+      if(!el||!nav||innerWidth>=900){setSize(null);setExtra(0);root.classList.remove('lockscroll');return}
+      const top=el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(el).marginTop)||0);
+      const gap=parseFloat(getComputedStyle(el.parentElement).rowGap)||9;
+      let below=0,n=el.nextElementSibling;while(n){if(n.offsetParent!==null)below+=n.offsetHeight+gap;n=n.nextElementSibling}
+      below+=2*(parseFloat(getComputedStyle(el.parentElement).getPropertyValue('--x'))||0)*0;
+      const avail=nav.getBoundingClientRect().top+scrollY-14-top-below;
+      const w=Math.min(el.parentElement.clientWidth,460,avail);
+      setSize(Math.max(210,Math.floor(w)));
+      // 排好之後實際量一次：若道具欄仍壓到導覽列（例如 App 內的畫面高度和預期不同），就把棋盤再縮小
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const f=el.parentElement.querySelector('.items-fold'),nv=document.querySelector('.nav');if(!f||!nv)return;
+        const over=f.getBoundingClientRect().bottom-(nv.getBoundingClientRect().top-6);
+        if(over>1)setSize(sz=>Math.max(200,Math.floor((sz||w)-over)));
+      }));
+      setExtra(avail>w?Math.min(48,Math.floor((avail-w)/3)):0); // 高螢幕多出的空間平均放在棋盤上下
+      root.classList.toggle('lockscroll',avail>=210);
+    };
+    scrollTo(0,0);calc();
+    addEventListener('resize',calc);
+    // 角色區、道具欄、導覽列的高度改變時（圖片載入、字型載入）重新計算；這些不受棋盤大小影響，不會無限循環
+    const ro=new ResizeObserver(()=>calc());
+    const el=wrapRef.current;
+    const watch=[document.querySelector('.lcol'),document.querySelector('.nav'),document.querySelector('.top')];
+    if(el)[...el.parentElement.children].forEach(c=>{if(c!==el)watch.push(c)}); // 棋盤上下的每一塊（分數列、提示列、道具欄）
+    watch.forEach(x=>x&&ro.observe(x));
+    // 字型或圖片晚一點才載入完時，再算一次
+    let alive=true;const later=()=>{if(alive)calc()};
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
+    addEventListener('load',later);const t1=setTimeout(later,600),t2=setTimeout(later,1800);
+    const vv=window.visualViewport;if(vv)vv.addEventListener('resize',later);
+    return ()=>{alive=false;removeEventListener('resize',calc);removeEventListener('load',later);clearTimeout(t1);clearTimeout(t2);if(vv)vv.removeEventListener('resize',later);ro.disconnect();root.classList.remove('lockscroll')};
+  },[t,abilKey,foldS,foldI]);
+  return html`<div className="game">
+    <div className="lcol">
+      <${Stage} s=${s} dispatch=${dispatch}/>
+      <div className="side">
+        <div className="card"><h3 className="h"><${Icon} n="star" s=${22}/>本局能力</h3><${Abilities} G=${G}/></div>
+        <div className="card"><h3 className="h"><${Icon} n="gift" s=${22}/>每日任務</h3><${QuestList} s=${s} dispatch=${dispatch} compact=${1}/></div>
+      </div>
+    </div>
+    <div className="gcol" style=${extra?{'--x':extra+'px'}:null}>
+      <div className=${'foldbox'+(foldS?'':' open')}>
+        <div className="foldbar">
+          <span className="fs"><span>分數</span><b className="num">${fmt(G.score)}</b></span>
+          <span className="fs best"><span>最高</span><b className="num">${fmt(Math.max(T.bestScore,G.score))}</b></span>
+          <button className="fbtn" onClick=${askNew} aria-label="重新開始"><${Icon} n="restart" s=${20}/></button>
+          <button className="fbtn tog-arrow" onClick=${()=>dispatch({type:'SET',key:'foldStats',val:false})} aria-label="展開分數資訊" aria-expanded="false">▾</button>
+        </div>
+        <div className="foldbody">
+          <div className="stats">
+            <div className="score"><span>分數</span><b>${fmt(G.score)}</b></div>
+            <div className="score best"><span>最高分</span><b>${fmt(Math.max(T.bestScore,G.score))}</b></div>
+            <button className="icon-btn rbtn" onClick=${askNew} aria-label="重新開始"><${Icon} n="restart" s=${28}/></button>
+            <button className="icon-btn fold-up" onClick=${()=>dispatch({type:'SET',key:'foldStats',val:true})} aria-label="收起分數資訊" aria-expanded="true">▴</button>
+          </div>
+          <div className="mini">
+            <span>最大方塊 <b>${G.maxTile}</b></span><span>移動 <b>${G.moves}</b></span><span>合成 <b>${G.merges}</b></span><span>本局經驗 <b>+${G.xpGained}</b></span>
+          </div>
+        </div>
+      </div>
+      ${t&&html`<div className="pickbar"><span>${t==='eraser'?'點選要消除的方塊':'點選要轉換的方塊'}</span><button className="btn soft sm" onClick=${()=>dispatch({type:'CANCEL_TARGET'})}>取消</button></div>`}
+      <${Board} s=${s} dispatch=${dispatch} move=${move} size=${size} wrapRef=${wrapRef}/>
+      <div className=${'foldbox items-fold'+(foldI&&!t?'':' open')}>
+        <button className="foldbar ibar" onClick=${()=>dispatch({type:'SET',key:'foldItems',val:false})} aria-label="展開道具欄" aria-expanded="false">
+          <span className="ilabel">道具</span>
+          <span className="iicons">${ITEM_ORDER.map(id=>html`<span key=${id} className=${'ii'+((s.inventory.items[id]||0)>0||(id==='hourglass'&&G.freeUndo)?'':' zero')}><${Icon} n=${id} s=${20}/><i className="num">${s.inventory.items[id]||0}</i></span>`)}</span>
+          ${Object.keys(G.abilities).length?html`<span className="iab"><${Icon} n="star" s=${16}/>${Object.keys(G.abilities).length}</span>`:null}
+          <span className="fbtn tog-arrow">▴</span>
+        </button>
+        <div className="foldbody">
+          <div className="itemrow"><${ItemBar} s=${s} dispatch=${dispatch}/><button className="icon-btn fold-down" onClick=${()=>dispatch({type:'SET',key:'foldItems',val:true})} aria-label="收起道具欄" aria-expanded="true">▾</button></div>
+          <div className="side-m"><${Abilities} G=${G}/></div>
+        </div>
+      </div>
+      <div className="hint">電腦用方向鍵或 WASD，手機在棋盤上滑動・點 Mochi 可以和她說話</div>
+    </div>
+    ${ct&&html`<div className="mb" onClick=${e=>{if(e.target===e.currentTarget)dispatch({type:'CANCEL_TARGET'})}}><div className="modal">
+      <div className="burst" style=${{width:'80px',height:'80px'}}><${Icon} n="converter" s=${60}/></div>
+      <h2>要把 ${ct.v} 變成？</h2><p className="why">數字轉換器會變成相鄰階級的數字<br/>升階只能升到合成過的數字（目前最高：${unlockedMax(s)}）</p>
+      <div className="mrow">
+        <button className="btn" disabled=${ct.v*2>unlockedMax(s)} onClick=${()=>dispatch({type:'CONVERT',dir:'up'})}>升一階 → ${ct.v*2}</button>
+        <button className="btn lav" disabled=${ct.v<=2} onClick=${()=>dispatch({type:'CONVERT',dir:'down'})}>降一階 → ${ct.v/2}</button>
+      </div>
+      ${ct.v*2>unlockedMax(s)&&html`<p className="lock" style=${{marginTop:'10px'}}>還沒合成過 ${ct.v*2}，所以不能升階</p>`}
+      <p><button className="btn soft sm" onClick=${()=>dispatch({type:'CANCEL_TARGET'})}>取消</button></p>
+    </div></div>`}
+  </div>`;
+}
+
+function RaisePage({s,dispatch}){
+  const C=s.character,inv=s.inventory,t=C.affTier;
+  return html`<div className="pg raise">
+    <h2 className="pg-title span2">養成</h2>
+    <div className="card hero span2">
+      <${Sprite} s=${s} dispatch=${dispatch}/>
+      <div>
+        <div className="bubble" key=${s.charUI.bubbleId}>${s.charUI.bubble}</div>
+        <div className="namerow"><b>${CHARACTERS[C.id].name}</b><span className="lv">Lv.${C.level}</span><span className="tier">♥ ${AFF_TIERS[t].name}</span></div>
+        <div className="muted">溫柔、活潑、有一點小迷糊。喜歡${CHARACTERS[C.id].likes}。</div>
+        <${Bars} s=${s}/>
+        <div className="stat-row">
+          <div className="stat"><${Icon} n="coin" s=${22}/>金幣<b>${fmt(inv.coins)}</b></div>
+          <div className="stat"><${Icon} n="shard" s=${22}/>星星碎片<b>${inv.shards}</b></div>
+        </div>
+      </div>
+    </div>
+    <div className="card">
+      <h3 className="h"><${Icon} n="heart" s=${22}/>互動</h3>
+      <div className="acts">
+        <button className="act" onClick=${()=>dispatch({type:'CLICK_CHAR'})}><${Icon} n="hand" s=${34}/>摸摸頭<small>今日親密度 ${s.quests.clicks}/15</small></button>
+        <button className="act" disabled=${inv.coins<30||s.quests.feeds>=3} onClick=${()=>dispatch({type:'FEED'})}><${Icon} n="cake" s=${34}/>送草莓蛋糕<small>30 金幣・今日 ${s.quests.feeds}/3</small></button>
+        <button className="act" onClick=${()=>dispatch({type:'TAB',tab:'collect'})}><${Icon} n="dress" s=${34}/>換裝<small>前往收藏</small></button>
+      </div>
+    </div>
+    <div className="card">
+      <h3 className="h"><${Icon} n="heart" s=${22}/>親密度階段</h3>
+      <div className="tiers">${AFF_TIERS.map((x,i)=>html`<div key=${i} className=${'trow'+(i<=t?' ok':'')+(i===t+1?' next':'')}><span className="mk">${i<=t?'♥':i+1}</span><div><b>${x.name}</b> <span className="muted num">${x.need}</span><small>${i===t+1?'下一階段解鎖：':''}${x.unlock}</small></div></div>`)}</div>
+    </div>
+    <div className="card span2">
+      <h3 className="h"><${Icon} n="gift" s=${22}/>每日任務 <span className="muted" style=${{fontWeight:400}}>・每天 0 點重置</span></h3>
+      <${QuestList} s=${s} dispatch=${dispatch}/>
+    </div>
+  </div>`;
+}
+
+function CollectPage({s,dispatch}){
+  const [sub,setSub]=useState('outfit');const [pv,setPv]=useState(s.character.outfit);
+  const C=s.character,inv=s.inventory,col=s.collection,A=s.achievement;
+  const po=OUTFITS.find(o=>o.id===pv)||OUTFITS[0];
+  const owned=col.outfits.includes(po.id),locked=po.req&&C.affTier<po.req;
+  return html`<div className="pg">
+    <h2 className="pg-title">收藏</h2>
+    <div className="seg">${[['outfit','服裝'],['items','道具圖鑑'],['ach','成就']].map(([k,l])=>html`<button key=${k} className=${sub===k?'on':''} onClick=${()=>setSub(k)}>${l}${k==='ach'&&ACHS.some(a=>A.done[a.id]&&!A.claimed[a.id])?' ●':''}</button>`)}</div>
+    ${sub==='outfit'&&html`<div className="pg">
+      <div className="card preview">
+        <div className="sprite" style=${{cursor:'default'}}><div className="float-wrap"><${CharacterArt} expr=${owned?'happy':'idle'} outfit=${po.id}/></div><div className="sprite-shadow"></div></div>
+        <div>
+          <div className="namerow"><b style=${{fontSize:'20px'}}>${po.name}</b>${po.tag&&html`<span className="tag">${po.tag}</span>`}</div>
+          <p className="muted" style=${{margin:'4px 0 10px'}}>${po.desc}</p>
+          ${C.outfit===po.id?html`<button className="btn soft" disabled>穿著中</button>`
+           :owned?html`<button className="btn" onClick=${()=>dispatch({type:'EQUIP_OUTFIT',id:po.id})}>換上這套</button>`
+           :locked?html`<div className="lock">需要親密度達到「${AFF_TIERS[po.req].name}」</div>`
+           :po.ach?html`<div className="lock">完成成就「${ACHS.find(a=>a.id===po.ach).name}」即可獲得</div>`
+           :!inSeason(po)?html`<div className="lock">${po.season.join('～')} 月限定販售</div>`
+           :html`<button className="btn gold" disabled=${!canAfford(inv,po.cost)} onClick=${()=>dispatch({type:'BUY_OUTFIT',id:po.id})}>解鎖 <${Cost} c=${po.cost}/></button>`}
+        </div>
+      </div>
+      <div className="grid-cards">${OUTFITS.map(o=>{const ow=col.outfits.includes(o.id);return html`<button key=${o.id} className=${'oc'+(pv===o.id?' pv':'')} onClick=${()=>setPv(o.id)}>
+        ${o.tag&&html`<span className="tag" style=${{position:'absolute',top:'8px',right:'8px'}}>${o.tag}</span>`}
+        <div className="pic"><${CharacterArt} outfit=${o.id}/></div><b>${o.name}</b>
+        ${C.outfit===o.id?html`<span className="muted">穿著中</span>`:ow?html`<span className="muted">已擁有</span>`:o.req&&C.affTier<o.req?html`<span className="lock">♥ ${AFF_TIERS[o.req].name}</span>`:o.ach?html`<span className="lock">成就獎勵</span>`:!inSeason(o)?html`<span className="lock">${o.season.join('～')} 月限定</span>`:html`<${Cost} c=${o.cost}/>`}
+      </button>`})}</div>
+    </div>`}
+    ${sub==='items'&&html`<div className="codex">${ITEM_ORDER.map(id=>html`<div className="cx" key=${id}><div className="ib"><${Icon} n=${id} s=${40}/></div><div><b>${ITEMS[id].name}</b><p>${ITEMS[id].desc}</p><p style=${{fontSize:'12px'}}>取得方式：${ITEMS[id].how}・掉落機率 ${dropPct(id)}%</p></div><span className="num" style=${{fontSize:'20px'}}>×${inv.items[id]||0}</span></div>`)}
+      <div className="card muted">道具在遊戲畫面下方的道具欄使用。</div></div>`}
+    ${sub==='ach'&&(()=>{const ready=ACHS.filter(a=>A.done[a.id]&&!A.claimed[a.id]);const tot={coins:0,shards:0,xp:0,aff:0};ready.forEach(a=>{for(const k in tot)tot[k]+=a.reward[k]||0});
+      return html`<div className="card claimall"><div><b>${ready.length?`有 ${ready.length} 個成就獎勵可以領取`:'目前沒有可領取的獎勵'}</b><div className="muted">已完成 ${ACHS.filter(a=>A.done[a.id]).length} / ${ACHS.length}</div>${ready.length?html`<${Gains2} r=${tot}/>`:null}</div>
+        <button className=${'btn '+(ready.length?'gold':'soft')} disabled=${!ready.length} onClick=${()=>dispatch({type:'CLAIM_ALL_ACH'})}>一鍵領取</button></div>`})()}
+    ${sub==='ach'&&html`<div className="codex">${ACHS.map(a=>{const [c,t]=a.p(s),d=A.done[a.id],cl=A.claimed[a.id];return html`<div className=${'ach'+(d?' ok':'')} key=${a.id}>
+      <div className="ib"><${Icon} n=${a.icon} s=${28}/></div>
+      <div><b style=${{fontSize:'15px'}}>${a.name}</b><div className="rw muted" style=${{display:'flex',gap:'8px',alignItems:'center'}}><span className="num">${fmt(Math.min(c,t))}/${fmt(t)}</span><${Gains2} r=${a.reward}/></div><div className="bar"><i style=${{width:Math.min(100,c/t*100)+'%'}}></i></div></div>
+      <button className=${'btn sm '+(d&&!cl?'gold':'soft')} disabled=${!d||cl} onClick=${()=>dispatch({type:'CLAIM_ACH',id:a.id})}>${cl?'已領取':d?'領取':'未達成'}</button>
+    </div>`})}</div>`}
+  </div>`;
+}
+
+/* 房間（SVG 佔位，可之後換成 room_base / furn_xxx 圖片） */
+function Furn({id}){
+    switch(id){
+    case 'window_day':case 'window_night':case 'window_sakura':{
+      const sky={window_day:'#bfe6ff',window_night:'#4b4a8f',window_sakura:'#ffeef4'}[id],cur={window_day:'#ffb3cf',window_night:'#c7b3f3',window_sakura:'#ffd0e0'}[id];
+      return html`<g>
+        <rect x="34" y="24" width="96" height="86" rx="10" fill="#fff" stroke="#f0c9d8" strokeWidth="4"/>
+        <rect x="40" y="30" width="84" height="74" rx="6" fill=${sky}/>
+        ${id==='window_day'&&html`<g fill="#fff"><ellipse cx="66" cy="56" rx="14" ry="7"/><ellipse cx="76" cy="52" rx="10" ry="7"/><ellipse cx="104" cy="80" rx="12" ry="6"/><circle cx="108" cy="44" r="8" fill="#fff4b8"/></g>`}
+        ${id==='window_night'&&html`<g><circle cx="104" cy="48" r="10" fill="#fff3c4"/><circle cx="108" cy="45" r="9" fill="#4b4a8f"/>${[[56,46],[72,70],[94,86],[60,90],[114,74]].map(([x,y],i)=>html`<polygon key=${i} points=${starPts(x,y,3.5,1.4)} fill="#fff3c4"/>`)}</g>`}
+        ${id==='window_sakura'&&html`<g><path d="M40 44 Q70 50 96 40 M70 48 Q74 60 86 64" stroke="#b98a72" strokeWidth="3" fill="none"/>${[[52,44],[66,52],[84,44],[96,40],[86,64],[72,76],[104,88],[58,86]].map(([x,y],i)=>html`<circle key=${i} cx=${x} cy=${y} r="4.5" fill="#ffb7cf"/>`)}</g>`}
+        <path d="M82 30 V104 M40 66 H124" stroke="#fff" strokeWidth="3.5"/>
+        <path d="M30 20 Q46 60 34 114 L48 114 Q56 60 44 20Z" fill=${cur}/><path d="M134 20 Q118 60 130 114 L116 114 Q108 60 120 20Z" fill=${cur}/>
+        <rect x="24" y="16" width="116" height="7" rx="3.5" fill="#e9b5c9"/>
+      </g>`;
+    }
+    case 'desk_basic':case 'desk_white':{const w=id==='desk_white',top=w?'#ffffff':'#e7b98f',leg=w?'#efe4ff':'#d6a378';
+      return html`<g><rect x="14" y="146" width="8" height="52" rx="3" fill=${leg}/><rect x="104" y="146" width="8" height="52" rx="3" fill=${leg}/><rect x="70" y="146" width="40" height="30" rx="4" fill=${leg}/><circle cx="90" cy="161" r="2.5" fill=${w?'#c7b3f3':'#b9845a'}/><rect x="8" y="138" width="112" height="11" rx="4" fill=${top} stroke=${w?'#e5d8ff':'#d6a378'} strokeWidth="1.5"/>
+      ${w?html`<g><rect x="26" y="112" width="4" height="26" fill="#c7b3f3"/><path d="M16 114 L40 114 L34 98 L22 98Z" fill="#ffb3cf"/><ellipse cx="28" cy="138" rx="10" ry="3" fill="#c7b3f3"/></g>`:html`<g><rect x="20" y="120" width="8" height="18" rx="1.5" fill="#ff9cc4"/><rect x="29" y="116" width="8" height="22" rx="1.5" fill="#a98bef"/><rect x="38" y="122" width="7" height="16" rx="1.5" fill="#8fd3ff"/></g>`}</g>`;}
+    case 'chair_stool':return html`<g><rect x="60" y="176" width="5" height="26" rx="2" fill="#d6a378"/><rect x="85" y="176" width="5" height="26" rx="2" fill="#d6a378"/><ellipse cx="75" cy="176" rx="20" ry="7" fill="#ffc4d8" stroke="#f0a3bf" strokeWidth="1.5"/></g>`;
+    case 'chair_bunny':return html`<g><ellipse cx="66" cy="132" rx="6" ry="18" fill="#fff" stroke="#f0c9d8" strokeWidth="1.5"/><ellipse cx="84" cy="132" rx="6" ry="18" fill="#fff" stroke="#f0c9d8" strokeWidth="1.5"/><ellipse cx="66" cy="134" rx="2.5" ry="12" fill="#ffc4d8"/><ellipse cx="84" cy="134" rx="2.5" ry="12" fill="#ffc4d8"/><rect x="56" y="146" width="38" height="34" rx="14" fill="#fff" stroke="#f0c9d8" strokeWidth="1.5"/><rect x="60" y="180" width="5" height="22" fill="#e9b5c9"/><rect x="85" y="180" width="5" height="22" fill="#e9b5c9"/><ellipse cx="75" cy="180" rx="22" ry="7" fill="#ffd9e6"/></g>`;
+    case 'bed_basic':case 'bed_cloud':case 'bed_canopy':{
+      const bl={bed_basic:'#ffc4d8',bed_cloud:'#cfe9ff',bed_canopy:'#e0d2ff'}[id],fr={bed_basic:'#f0c9a8',bed_cloud:'#ffffff',bed_canopy:'#f6e7ff'}[id];
+      return html`<g>
+        ${id==='bed_canopy'&&html`<g><rect x="232" y="64" width="5" height="136" fill="#d8c4f5"/><rect x="345" y="64" width="5" height="136" fill="#d8c4f5"/><path d="M228 62 Q291 44 354 62 L350 70 Q291 54 232 70Z" fill="#c7b3f3"/><path d="M234 68 Q246 120 240 170 L252 170 Q256 110 262 68Z M348 68 Q336 120 342 170 L330 170 Q326 110 320 68Z" fill="#efe6ff" opacity=".85"/></g>`}
+        ${id==='bed_cloud'?html`<g fill="#fff" stroke="#d9ecff" strokeWidth="2"><circle cx="334" cy="140" r="16"/><circle cx="346" cy="124" r="14"/><circle cx="330" cy="118" r="12"/></g>`:html`<rect x="330" y="110" width="20" height="90" rx="8" fill=${fr} stroke="#e4c2a6" strokeWidth="1.5"/>`}
+        <rect x="236" y="160" width="112" height="30" rx="10" fill=${fr} stroke=${id==='bed_basic'?'#e4c2a6':'#e5d8ff'} strokeWidth="1.5"/>
+        <rect x="240" y="146" width="104" height="18" rx="9" fill="#fff"/>
+        <ellipse cx="318" cy="148" rx="18" ry="9" fill="#fff" stroke="#f0d6e2" strokeWidth="1.5"/>
+        <path d="M240 152 Q270 144 300 150 L300 178 L244 178 Q238 168 240 152Z" fill=${bl}/>
+        <rect x="244" y="188" width="8" height="14" rx="3" fill=${fr}/><rect x="334" y="188" width="8" height="14" rx="3" fill=${fr}/>
+      </g>`;}
+    case 'deco_plant':return html`<g><path d="M96 136 L110 136 L108 128 L98 128Z" fill="#ffb38a"/><path d="M103 128 Q96 116 90 114 M103 128 Q106 112 112 108 M103 128 Q100 112 102 104" stroke="#6cc489" strokeWidth="3" fill="none" strokeLinecap="round"/><g fill="#7fd49a"><ellipse cx="90" cy="113" rx="5" ry="3"/><ellipse cx="112" cy="107" rx="5" ry="3"/><ellipse cx="102" cy="103" rx="3" ry="5"/></g></g>`;
+    case 'deco_bear':return html`<g transform="translate(286 128)"><circle cx="0" cy="4" r="10" fill="#e8b98e"/><circle cx="-8" cy="-4" r="4" fill="#e8b98e"/><circle cx="8" cy="-4" r="4" fill="#e8b98e"/><circle cx="0" cy="-2" r="8" fill="#f0c9a0"/><circle cx="-3" cy="-3" r="1.2" fill="#5b3d66"/><circle cx="3" cy="-3" r="1.2" fill="#5b3d66"/><ellipse cx="0" cy="1" rx="2.5" ry="1.8" fill="#fff4e6"/><path d="M-5 6 L0 9 L5 6" stroke="#ff86b0" strokeWidth="2.5" fill="none"/></g>`;
+    case 'deco_garland':return html`<g><path d="M150 18 Q220 50 290 18 Q320 44 352 22" stroke="#e9b5c9" strokeWidth="2" fill="none"/>${[[168,28,'#ffd66e'],[192,38,'#ff9cc4'],[220,42,'#c9b2ff'],[248,38,'#8fd3ff'],[274,26,'#ffd66e'],[306,32,'#ff9cc4'],[334,30,'#c9b2ff']].map(([x,y,c],i)=>html`<polygon key=${i} points=${starPts(x,y+6,7,3)} fill=${c}/>`)}</g>`;
+    case 'deco_cake':return html`<g><rect x="96" y="114" width="3" height="24" fill="#e9b5c9"/><ellipse cx="97.5" cy="137" rx="12" ry="2.5" fill="#f0c9d8"/><ellipse cx="97.5" cy="124" rx="14" ry="2.5" fill="#fff" stroke="#f0c9d8"/><path d="M88 124 L88 116 Q97 112 106 116 L106 124Z" fill="#ffd9e6"/><circle cx="97" cy="112" r="3" fill="#ff5d7d"/><circle cx="86" cy="134" r="3" fill="#c9b2ff"/><circle cx="108" cy="134" r="3" fill="#ffd66e"/></g>`;
+    default:return null;
+  }
+}
+// 房間擺放位置（viewBox 360×225，底部對齊地板）
+const ROOM_POS={
+  window:[42,14,104,106],deco_garland:[220,4,96,98],desk:[24,106,116,100],
+  deco_plant:[120,168,32,44],deco_cake:[0,134,42,76],bed:[206,88,142,124],
+  chair_bunny:[80,138,42,80],chair_stool:[80,176,42,42],deco_bear:[302,166,44,52],mochi:[148,96,66,120]
+};
+function Placed({id,pos}){
+  const src=asset('furn_'+id);const [x,y,w,h]=pos;
+  return src?html`<image href=${src} x=${x} y=${y} width=${w} height=${h} preserveAspectRatio="xMidYMax meet"/>`:html`<g transform="scale(1 .9)"><${Furn} id=${id}/></g>`;
+}
+function RoomScene({room,outfit,expr,motionName='',motionId=0}){
+  const base=asset('room_base'),ms=charSrc('mochi',expr,outfit),[mx,my,mw,mh]=ROOM_POS.mochi;
+  const chairPos=ROOM_POS[room.chair]||ROOM_POS.chair_stool,decos=decosOf(room);
+  return html`<div className="room-scene"><svg viewBox="0 0 360 225" role="img" aria-label="Mochi 的房間">
+    ${base?html`<image href=${base} x="0" y="0" width="360" height="225" preserveAspectRatio="xMidYMid slice"/>`:html`<g>
+      <rect width="360" height="169" fill="#ffe9f1"/><rect y="169" width="360" height="56" fill="#f6dcc4"/><rect y="164" width="360" height="6" fill="#fff"/>
+    </g>`}
+    <ellipse cx="181" cy="212" rx="64" ry="9" fill="#ffd9e6" opacity=".7"/>
+    <${Placed} id=${room.window} pos=${ROOM_POS.window}/>
+    ${decos.includes('deco_garland')&&html`<${Placed} id="deco_garland" pos=${ROOM_POS.deco_garland}/>`}
+    <${Placed} id=${room.desk} pos=${ROOM_POS.desk}/>
+    ${decos.includes('deco_cake')&&html`<${Placed} id="deco_cake" pos=${ROOM_POS.deco_cake}/>`}
+    <${Placed} id=${room.bed} pos=${ROOM_POS.bed}/>
+    <${Placed} id=${room.chair} pos=${chairPos}/>
+    ${decos.includes('deco_bear')&&html`<${Placed} id="deco_bear" pos=${ROOM_POS.deco_bear}/>`}
+    ${decos.includes('deco_plant')&&html`<${Placed} id="deco_plant" pos=${ROOM_POS.deco_plant}/>`}
+    ${ms?html`<g key=${'rm'+motionId} className=${'rmot m-'+motionName}><image href=${ms} x=${mx} y=${my} width=${mw} height=${mh} preserveAspectRatio="xMidYMax meet"/></g>`:html`<${MochiSVG} expr=${expr} outfit=${outfit} x=${mx-14} y=${my+8} width=${mw+28} height=${mh-8}/>`}
+  </svg></div>`;
+}
+function RoomPage({s,dispatch}){
+  const [slot,setSlot]=useState('bed');const col=s.collection,inv=s.inventory;
+  return html`<div className="pg roomp">
+    <h2 className="pg-title" style=${{gridColumn:'1/-1'}}>Mochi 的房間</h2>
+    <div className="pg">
+      <${RoomScene} room=${col.room} outfit=${s.character.outfit} expr=${s.charUI.expr} motionName=${s.charUI.motion} motionId=${s.charUI.motionId}/>
+      <div className="bubble" key=${s.charUI.bubbleId} style=${{marginLeft:'8px'}}>${s.charUI.bubble}</div>
+    </div>
+    <div className="card pg">
+      <div className="slots">${Object.keys(FURN).map(k=>html`<button key=${k} className=${slot===k?'on':''} onClick=${()=>setSlot(k)}>${SLOT_NAMES[k]}</button>`)}</div>
+      <div className="fopts">${FURN[slot].map(f=>{const ow=col.furniture.includes(f.id),multi=slot==='deco',eq=multi?decosOf(col.room).includes(f.id):col.room[slot]===f.id;return html`<div key=${f.id} className=${'fo'+(eq?' eq':'')}>
+        ${asset('furn_'+f.id)&&html`<img className="fimg" src=${asset('furn_'+f.id)} alt="" draggable="false"/>`}
+        <b>${f.name}</b>
+        ${eq?(multi?html`<button className="btn soft sm" onClick=${()=>dispatch({type:'EQUIP_FURN',slot,id:f.id})}>收起</button>`:html`<button className="btn soft sm" disabled>使用中</button>`):ow?html`<button className="btn sm" onClick=${()=>dispatch({type:'EQUIP_FURN',slot,id:f.id})}>擺上</button>`:html`<button className="btn gold sm" disabled=${!canAfford(inv,f.cost)} onClick=${()=>dispatch({type:'BUY_FURN',slot,id:f.id})}><${Cost} c=${f.cost}/></button>`}
+      </div>`})}</div>
+      ${slot==='deco'&&html`<div className="muted">裝飾品可以同時擺好幾個，再按一次「收起」就會拿下來。</div>`}
+      <div className="muted">目前有 <b className="num">${fmt(inv.coins)}</b> 金幣、<b className="num">${inv.shards}</b> 星星碎片</div>
+    </div>
+  </div>`;
+}
+
+/* 彈出視窗 */
+function ModalLayer({s,dispatch}){
+  const m=s.modals[0];if(!m)return null;
+  const G=s.game;
+  const sparkle=html`<div className="sparkles">${[[10,20],[85,14],[20,70],[78,60],[50,8],[92,85]].map(([x,y],i)=>html`<i key=${i} style=${{left:x+'%',top:y+'%',animationDelay:i*0.2+'s'}}></i>`)}</div>`;
+  let body;
+  if(m.type==='reward'){
+    body=html`<div className="modal" key=${m.title}>${sparkle}
+      <div className="burst"><${Icon} n=${m.icon} s=${84}/></div>
+      <h2>${m.title}</h2><p className="why">${m.reason}</p>
+      <${Gains} g=${m.gains||{}}/>
+      ${m.line&&html`<div className="say"><div className="sprite" style=${{cursor:'default'}}><${CharacterArt} expr="love" outfit=${s.character.outfit}/></div><div className="bubble">${m.line}</div></div>`}
+      <button className="btn" onClick=${()=>dispatch({type:'DISMISS'})}>收下！</button>
+    </div>`;
+  }else if(m.type==='levelup'){
+    body=html`<div className="modal">${sparkle}
+      <div className="burst" style=${{width:'150px',height:'200px'}}><div style=${{width:'110px'}}><${CharacterArt} expr="excited" outfit=${s.character.outfit}/></div></div>
+      <h2>等級提升！</h2>
+      <div className="lvbig"><s>Lv.${m.from}</s>→<span>Lv.${m.to}</span></div>
+      <${Gains} g=${{coins:m.coins}}/>
+      <div className="bubble" style=${{marginBottom:'14px'}}>${LINES.levelup[m.to%LINES.levelup.length]}</div>
+      <button className="btn lav" onClick=${()=>dispatch({type:'DISMISS'})}>太好了！</button>
+    </div>`;
+  }else if(m.type==='ability'){
+    body=html`<div className="modal">
+      <h2>選擇本局能力</h2><p className="why">首次合成 ${m.milestone}！選一張能力卡，本局有效</p>
+      <div className="abil">${m.choices.map(id=>{const A=ABIL[id],lv=(G.abilities[id]||0)+1;return html`<button key=${id} className="ac" onClick=${()=>dispatch({type:'PICK_ABILITY',id})}>
+        <div className="ib"><${Icon} n=${A.icon} s=${38}/></div>
+        <div><b>${A.name}</b>${lv>1&&html`<span className="lvt">Lv${lv}</span>`}<p>${A.desc(lv)}</p></div>
+      </button>`})}</div>
+    </div>`;
+  }else if(m.type==='result'){
+    const R=G.result;if(!R){return null}
+    body=html`<div className="modal">${R.best&&sparkle}
+      <h2>${R.best?'新紀錄！':'本局結算'}</h2>
+      <div className="say"><div className="sprite" style=${{cursor:'default'}}><${CharacterArt} expr=${R.best?'excited':'sad'} outfit=${s.character.outfit}/></div><div className="bubble">${R.line||s.charUI.bubble}</div></div>
+      <div className="rgrid">
+        <div>本局分數<b>${fmt(R.score)}</b></div><div>最高數字<b>${R.maxTile}</b></div>
+        <div>合成次數<b>${R.merges}</b></div><div>移動次數<b>${R.moves}</b></div>
+      </div>
+      <${Gains} g=${{xp:R.xp,aff:R.aff,coins:R.coins}}/>
+      ${R.ach.length?html`<p className="why">解鎖成就：${R.ach.join('、')}</p>`:null}
+      <p className="muted" style=${{marginTop:'-6px'}}>包含結算獎勵：經驗 +${R.bonus.xp}、親密度 +${R.bonus.aff}、金幣 +${R.bonus.coins}</p>
+      <div className="mrow"><button className="btn" onClick=${()=>dispatch({type:'NEW_GAME'})}>再玩一次</button><button className="btn soft" onClick=${()=>dispatch({type:'GO_RAISE'})}>回到養成</button></div>
+    </div>`;
+  }
+  return html`<div className="mb">${body}</div>`;
+}
+function Settings({s,dispatch,close,importSave}){
+  const [msg,setMsg]=useState('');const fileRef=useRef(null);
+  const doExport=()=>{
+    try{
+      const d=new Date(),name=`mochi-merge-save-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+      const blob=new Blob([JSON.stringify({...persistOf(s),savedAt:Date.now()})],{type:'application/json'});
+      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+      setMsg('已下載存檔檔案，換裝置時用「匯入存檔」讀回來就好。');
+    }catch(e){setMsg('匯出失敗，請再試一次。')}
+  };
+  const doImport=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const ok=importSave(JSON.parse(r.result));setMsg(ok?'讀取完成！進度已換成這份存檔。':'這個檔案不是 Mochi & Merge 的存檔。')}catch(err){setMsg('這個檔案不是 Mochi & Merge 的存檔。')}e.target.value=''};
+    r.readAsText(f);
+  };
+  const [step,setStep]=useState(0);
+  const Tog=({k,label,sub})=>html`<button className="tog" onClick=${()=>dispatch({type:'SET',key:k,val:!s.settings[k]})} aria-pressed=${!!s.settings[k]}><span><b>${label}</b><br/><span className="muted">${sub}</span></span><span className=${'sw'+(s.settings[k]?' on':'')}></span></button>`;
+  return html`<div className="mb" onClick=${e=>{if(e.target===e.currentTarget)close()}}><div className="modal" style=${{textAlign:'left'}}>
+    ${step===0&&html`<div>
+      <h2 style=${{textAlign:'center'}}>設定</h2>
+      <${Tog} k="sound" label="音效" sub="移動、合成、獎勵等音效"/>
+      <${Tog} k="reduceMotion" label="動畫減少模式" sub="關閉大部分動畫，操作更直接"/>
+      <div className="tog" style=${{display:'block'}}><b>存檔</b> <span className="muted">（版本 v${SAVE_VERSION}）</span><br/><span className="muted">進度會自動存在這台裝置的瀏覽器裡，不需要註冊登入。換手機或換瀏覽器時，先在舊裝置「匯出存檔」，再到新裝置「匯入存檔」。</span>
+        <div className="mrow" style=${{justifyContent:'flex-start',marginTop:'8px'}}>
+          <button className="btn soft sm" onClick=${doExport}>匯出存檔</button>
+          <button className="btn soft sm" onClick=${()=>fileRef.current&&fileRef.current.click()}>匯入存檔</button>
+          <input ref=${fileRef} type="file" accept="application/json,.json" style=${{display:'none'}} onChange=${doImport}/>
+        </div>
+        ${msg&&html`<div className="muted" style=${{marginTop:'6px',color:'var(--pink)'}}>${msg}</div>`}
+      </div>
+      <button className="tog" onClick=${()=>{close();setTimeout(()=>window.dispatchEvent(new Event('mochi-help')),0)}}><b>查看遊戲說明</b><span>›</span></button>
+      <button className="tog danger" onClick=${()=>setStep(1)}><b>重置所有遊戲資料</b><span>›</span></button>
+      <div style=${{textAlign:'center'}}><button className="btn" onClick=${close}>完成</button></div>
+    </div>`}
+    ${step===1&&html`<div style=${{textAlign:'center'}}>
+      <h2>確定要重置嗎？</h2><p className="why">Mochi 的等級、親密度、金幣、服裝、家具與成就都會清除。想保留的話，可以先「匯出存檔」備份。</p>
+      <div className="mrow"><button className="btn soft" onClick=${()=>setStep(0)}>取消</button><button className="btn" onClick=${()=>setStep(2)}>我確定要重置</button></div>
+    </div>`}
+    ${step===2&&html`<div style=${{textAlign:'center'}}>
+      <div style=${{width:'90px',margin:'0 auto'}}><${CharacterArt} expr="sad" outfit=${s.character.outfit}/></div>
+      <h2>最後確認</h2><p className="why">這個動作無法復原，真的要讓一切從頭開始嗎？</p>
+      <div className="mrow"><button className="btn soft" onClick=${()=>setStep(0)}>還是不要了</button><button className="btn lav" onClick=${()=>{dispatch({type:'RESET_ALL'});close()}}>刪除並重新開始</button></div>
+    </div>`}
+  </div></div>`;
+}
+
+/* 說明頁 */
+function Demo({a,b,label}){
+  const row=r=>html`<div className="drow">${r.map((v,i)=>html`<b key=${i} style=${v?tileStyle(v):null}>${v||''}</b>`)}</div>`;
+  return html`<div className="demo">${row(a)}<div className="arrow">${label}<span className="h"><br/>→</span><span className="v"> ↓</span></div>${row(b)}</div>`;
+}
+const HELP_SECS=[['intro','遊戲介紹'],['rule','2048 玩法'],['ctrl','操作方式'],['raise','Mochi 養成'],['items','道具'],['abil','能力卡'],['bonus','獎勵與結算'],['collect','收藏'],['room','房間'],['daily','任務與存檔']];
+function Help({close,outfit}){
+  const ref=useRef(null);
+  const go=id=>{const el=ref.current&&ref.current.querySelector('#h-'+id);if(el)el.scrollIntoView({block:'start'})};
+  const sec=(id,icon,title,body)=>html`<section className="hs" id=${'h-'+id} key=${id}><h3><${Icon} n=${icon} s=${26}/>${title}</h3>${body}</section>`;
+  return html`<div className="mb" onClick=${e=>{if(e.target===e.currentTarget)close()}}><div className="help" ref=${ref} role="dialog" aria-label="遊戲說明">
+    <div className="help-head">
+      <div className="row"><h2>遊戲說明</h2><button className="btn sm" onClick=${close}>開始玩</button></div>
+      <div className="toc">${HELP_SECS.map(([k,l])=>html`<button key=${k} onClick=${()=>go(k)}>${l}</button>`)}</div>
+    </div>
+    <div className="help-body">
+      ${sec('intro','nav_raise','遊戲介紹',html`<div>
+        <div className="hero-help"><div><${CharacterArt} expr="happy" outfit=${outfit}/></div><div>
+          <p><b>Mochi & Merge</b> 是把 2048 數字合成和美少女養成結合在一起的療癒小遊戲。</p>
+          <p>你每一次移動、每一次合成，都會讓 Mochi 獲得經驗與親密度。就算沒打破紀錄，每一局都能讓她成長一點點！</p>
+        </div></div>
+        <div className="loop"><span>玩一局 2048</span><i>→</i><span>獲得經驗、親密度、金幣</span><i>→</i><span>Mochi 升級</span><i>→</i><span>解鎖服裝與家具</span><i>→</i><span>再玩一局</span></div>
+      </div>`)}
+      ${sec('rule','nav_game','2048 基礎玩法',html`<div>
+        <p>棋盤是 4×4 的格子。每次移動，所有方塊會一起滑向同一個方向，直到碰到牆壁或其他方塊。</p>
+        <${Demo} a=${[2,0,2,0]} b=${[4,0,0,0]} label="往左滑"/>
+        <ul>
+          <li><b>相同數字</b>撞在一起會合併成兩倍：2+2=4、4+4=8……</li>
+          <li>每次移動後，空格會隨機出現一個新的 <b>2</b>（偶爾是 <b>4</b>）。</li>
+          <li>一個方塊在同一次移動中<b>只能合併一次</b>，所以 2、2、4 往左會變成 4、4，不會直接變 8：</li>
+        </ul>
+        <${Demo} a=${[2,2,4,0]} b=${[4,4,0,0]} label="往左滑"/>
+        <ul>
+          <li>移動後如果棋盤沒有任何變化，就不算一步，也不會出現新方塊。</li>
+          <li>合併出的數字就是你得到的分數。目標是合出 <b>2048</b>，之後還可以繼續挑戰！</li>
+          <li>當棋盤全滿、而且上下左右都沒有能合併的方塊時，這局就結束了。</li>
+        </ul>
+        <div className="tip">小技巧：把最大的數字固定在某個角落，盡量只用三個方向移動，大數字就不容易被打散喔。</div>
+      </div>`)}
+      ${sec('ctrl','hand','操作方式',html`<div>
+        <p><b>電腦：</b>方向鍵或 WASD</p>
+        <div className="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+        <p><b>手機：</b>在棋盤上往上下左右滑動，一次滑動只會移動一步。</p>
+        <p>右上方的 <b>↻</b> 可以重新開始一局；重新開始只會清除這一局，Mochi 的成長全部都會保留。</p>
+        <p>手機上，分數列和道具欄平常是收起來的，讓棋盤大一點；點一下就能展開，再按 ▴／▾ 收回去。</p>
+      </div>`)}
+      ${sec('raise','heart','Mochi 養成',html`<div>
+        <p><b>經驗值與等級：</b>每次有效移動 +1 經驗，合成時依數字獲得更多經驗。經驗滿了 Mochi 就會升級，並送你金幣。</p>
+        <div className="tbl">${[[4,2],[8,3],[16,5],[32,8],[64,12],[128,20],[256,30],[512,45]].map(([v,x])=>html`<div key=${v}>合成 ${v}<b>+${x}</b></div>`)}</div>
+        <p style=${{marginTop:'10px'}}><b>親密度：</b>和經驗分開計算。來源有：每 10 次移動、合成 32 以上、遊戲結算、摸摸頭（每天最多 15 次）、送草莓蛋糕（30 金幣，每天 3 次）、每日任務。</p>
+        <div className="tbl">${AFF_TIERS.map(t=>html`<div key=${t.name}>${t.name}<b>${t.need}</b></div>`)}</div>
+        <p style=${{marginTop:'10px'}}>親密度越高，Mochi 會說出更多新的話、出現害羞的表情，並解鎖特殊事件與服裝。</p>
+        <p><b>互動：</b>隨時點一下 Mochi，她就會跟你說話。太久沒動作她會想睡覺喔。</p>
+      </div>`)}
+      ${sec('items','potion','道具',html`<div>
+        <p>道具放在棋盤下方的道具欄，點一下就能使用。合成 8 以上時有機會掉落道具，越強力的道具越稀有（括號內是掉落時抽中的機率）。</p>
+        <div className="hl">${ITEM_ORDER.map(id=>html`<div className="hi" key=${id}><div className="ib"><${Icon} n=${id} s=${34}/></div><div><b>${ITEMS[id].name}</b> <span className="muted">（${dropPct(id)}%）</span><p>${ITEMS[id].desc}${id==='eraser'?'點道具後，再點棋盤上要消除的方塊。':id==='converter'?'點道具後選方塊，再選「升一階」或「降一階」。':id==='potion'?'等級越高，獲得的經驗越多。':''}</p></div></div>`)}</div>
+        <div className="tip" style=${{marginTop:'8px'}}>要選方塊的道具，選錯時可以按「取消」，不會扣掉道具。</div>
+      </div>`)}
+      ${sec('abil','star','能力卡（每局不同）',html`<div>
+        <p>每一局第一次合成出 <b>32、128、512、2048</b> 時，遊戲會暫停並出現三張能力卡，選一張就會在這局生效。同一種能力可以重複選到，最多升到 Lv3。這局結束後能力會重置。</p>
+        <div className="hl">${ABILITIES.map(a=>html`<div className="hi" key=${a.id}><div className="ib"><${Icon} n=${a.icon} s=${30}/></div><div><b>${a.name}</b><p>${a.desc(1)}</p></div></div>`)}</div>
+      </div>`)}
+      ${sec('bonus','gift','獎勵與結算',html`<div>
+        <p><b>首次獎勵：</b>第一次達成以下目標時會獲得特別獎勵，每個只能領一次：</p>
+        <div className="hl">${Object.values(FIRSTS).map(f=>html`<div className="hi" key=${f.title}><div className="ib"><${Icon} n=${f.icon} s=${30}/></div><div><b>${f.reason}</b><p>${f.title}</p></div></div>`)}</div>
+        <p style=${{marginTop:'10px'}}><b>結算：</b>一局結束後會顯示分數、最大數字、合成與移動次數，以及這局獲得的經驗、親密度和金幣。就算分數很低，也一定有基本獎勵。</p>
+        <p><b>貨幣：</b><${Icon} n="coin" s=${18}/> 金幣用來買服裝、家具和送禮；<${Icon} n="shard" s=${18}/> 星星碎片比較稀有，用來解鎖特別的服裝與家具。</p>
+        <p><b>節日活動：</b>聖誕節、新年和 Mochi 的生日（5/20）打開遊戲，會收到限定禮物。</p>
+      </div>`)}
+      ${sec('collect','nav_collect','收藏',html`<div>
+        <ul>
+          <li><b>服裝：</b>點卡片可以先預覽，用金幣或星星碎片解鎖後就能換上。部分服裝需要親密度達到指定階段才能購買。</li>
+          <li><b>道具圖鑑：</b>查看每個道具的效果、取得方式與持有數量。</li>
+          <li><b>成就：</b>達成後到這裡按「領取」拿獎勵；也可以用上方的「一鍵領取」一次領完。導覽列出現紅點時，表示有獎勵可以領。</li>
+        </ul>
+      </div>`)}
+      ${sec('room','nav_room','房間',html`<div><p>幫 Mochi 布置房間！房間分成窗戶、床、書桌、椅子、裝飾品五個部位，每個部位可以購買不同的款式，買了之後可以隨時換回來。裝飾品可以同時擺好幾個。</p></div>`)}
+      ${sec('daily','gear','每日任務與存檔',html`<div>
+        <ul>
+          <li><b>每日任務：</b>在「養成」頁和電腦版遊戲畫面左側，每天 0 點（你的裝置時間）重置。完成後按「領取」，或用「一鍵領取」一次領完。</li>
+          <li><b>自動存檔：</b>進度會自動保存，中途離開下次回來可以繼續玩。</li>
+          <li><b>備份與搬家：</b>進度只存在這台裝置。換手機或換瀏覽器時，在設定 ⚙ 裡先「匯出存檔」，再到新裝置「匯入存檔」。清除瀏覽器資料會連存檔一起刪掉，建議偶爾匯出備份。</li>
+          <li><b>加入主畫面：</b>iPhone 用 Safari 點「分享 → 加入主畫面」；Android 用 Chrome 點選單裡的「安裝應用程式」。之後就能像 App 一樣全螢幕開啟，沒有網路也能玩。</li>
+          <li><b>設定：</b>右上角 ⚙ 可以開關音效、動畫減少模式，或重置全部資料（需要確認兩次）。</li>
+        </ul>
+      </div>`)}
+      <div style=${{textAlign:'center',padding:'6px 0'}}><button className="btn" onClick=${close}>我懂了，開始玩！</button></div>
+    </div>
+  </div></div>`;
+}
+
+const TABS=[['game','遊戲','nav_game'],['raise','養成','nav_raise'],['collect','收藏','nav_collect'],['room','房間','nav_room']];
+function App({init}){
+  const [s,dispatch]=useReducer(reducer,init);
+  const [toasts,setToasts]=useState([]);
+  const [showSet,setShowSet]=useState(false);
+  const [confirmNew,setConfirmNew]=useState(false);
+  const [showHelp,setShowHelp]=useState(()=>!init.settings.seenHelp);
+  const closeHelp=()=>{setShowHelp(false);if(!s.settings.seenHelp)dispatch({type:'SET',key:'seenHelp',val:true})};
+  const lock=useRef(0),saved=useRef(null),lastActRef=useRef(Date.now());
+  lastActRef.current=s.charUI.lastAct;
+  useEffect(()=>{const h=()=>setShowHelp(true);addEventListener('mochi-help',h);return ()=>removeEventListener('mochi-help',h)},[]);
+  const calm=s.settings.reduceMotion;
+  Sfx.on=s.settings.sound;
+
+  // 移動：動畫期間鎖定操作
+  const move=useCallback(dir=>{const n=performance.now();if(n<lock.current)return;lock.current=n+(calm?40:115);dispatch({type:'MOVE',dir})},[calm]);
+  useEffect(()=>{
+    const K={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down',A:'left',D:'right',W:'up',S:'down'};
+    const h=e=>{if(s.ui.tab!=='game'||showSet||confirmNew||showHelp)return;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const d=K[e.key];if(!d)return;e.preventDefault();move(d)};
+    addEventListener('keydown',h);return ()=>removeEventListener('keydown',h);
+  },[s.ui.tab,move,showSet,confirmNew,showHelp]);
+  // 處理音效與提示
+  useEffect(()=>{
+    if(!s.fx.length)return;const ids=[];
+    s.fx.forEach(f=>{ids.push(f.id);if(f.kind==='sound')Sfx.play(f.name);else if(f.kind==='toast'){const id=f.id;setToasts(t=>[...t.slice(-2),f]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),2600)}});
+    dispatch({type:'CLEAR_FX',ids});
+  },[s.fx]);
+  // 表情自動回到待機
+  useEffect(()=>{if(s.charUI.expr==='idle')return;const id=s.charUI.exprId;const t=setTimeout(()=>dispatch({type:'EXPR_RESET',id}),s.charUI.exprDur||2400);return ()=>clearTimeout(t)},[s.charUI.exprId,s.charUI.expr]);
+  // 想睡覺、每日重置
+  useEffect(()=>{const t=setInterval(()=>{if(Date.now()-s.charUI.lastAct>40000)dispatch({type:'SLEEPY'});},5000);return ()=>clearInterval(t)},[s.charUI.lastAct]);
+  useEffect(()=>{const t=setInterval(()=>dispatch({type:'DAILY'}),60000);return ()=>clearInterval(t)},[]);
+  // 待機時偶爾做個小動作（歪頭、搖擺、東張西望）
+  useEffect(()=>{let t;const loop=()=>{t=setTimeout(()=>{if(Date.now()-lastActRef.current>6000)dispatch({type:'IDLE_MOTION'});loop()},8000+Math.random()*7000)};loop();return ()=>clearTimeout(t)},[]);
+  // 存檔：只存在這台裝置（localStorage），沒有註冊登入
+  const first=useRef(true);
+  const writeLocal=p=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(p))}catch(e){}};
+  useEffect(()=>{
+    // 只有玩家真的改變了進度才蓋上新的時間戳記（第一次載入不算）
+    if(first.current){first.current=false;saved.current={...persistOf(s),savedAt:s.savedAt||0};if(s.savedAt)writeLocal(saved.current);return}
+    const p={...persistOf(s),savedAt:Date.now()};saved.current=p;
+    const t=setTimeout(()=>writeLocal(p),250);
+    return ()=>clearTimeout(t);
+  },[s.game,s.character,s.inventory,s.achievement,s.collection,s.settings,s.quests,s.modals]);
+  useEffect(()=>{
+    const flush=()=>{if(saved.current&&saved.current.savedAt)writeLocal(saved.current)};
+    const vis=()=>{if(document.visibilityState==='hidden')flush()};
+    addEventListener('pagehide',flush);document.addEventListener('visibilitychange',vis);
+    return ()=>{removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',vis)};
+  },[]);
+  // 匯入存檔
+  const importSave=data=>{const m=migrate(data);if(!m)return false;m.savedAt=Date.now();first.current=true;dispatch({type:'LOAD',save:m});writeLocal({...persistOf(m),savedAt:m.savedAt});return true};
+
+  const A=s.achievement,Q=s.quests;
+  const achDot=ACHS.some(a=>A.done[a.id]&&!A.claimed[a.id]);
+  const qDot=QUESTS.some(q=>!Q.claimed[q.id]&&(Q.progress[q.id]||0)>=q.target);
+  const askNew=()=>{if(s.game.over||s.game.moves===0)dispatch({type:'NEW_GAME'});else setConfirmNew(true)};
+  const tab=s.ui.tab;
+  return html`<div className=${calm?'calm':''}>
+    <header className="top"><div className="top-in">
+      <div className="brand"><${Icon} n="nav_raise" s=${26}/><div>Mochi & Merge<small>2048 美少女陪伴養成</small></div></div>
+      <span className="pill" title="金幣"><${Icon} n="coin" s=${24}/>${fmt(s.inventory.coins)}</span>
+      <span className="pill" title="星星碎片"><${Icon} n="shard" s=${24}/>${s.inventory.shards}</span>
+      <button className="icon-btn" onClick=${()=>setShowHelp(true)} aria-label="遊戲說明" style=${{font:'700 20px/1 Fredoka,sans-serif',color:'var(--lav)'}}>?</button>
+      <button className="icon-btn" onClick=${()=>setShowSet(true)} aria-label="設定"><${Icon} n="gear" s=${26}/></button>
+    </div></header>
+    <main>
+      ${tab==='game'&&html`<${GamePage} s=${s} dispatch=${dispatch} move=${move} askNew=${askNew}/>`}
+      ${tab==='raise'&&html`<${RaisePage} s=${s} dispatch=${dispatch}/>`}
+      ${tab==='collect'&&html`<${CollectPage} s=${s} dispatch=${dispatch}/>`}
+      ${tab==='room'&&html`<${RoomPage} s=${s} dispatch=${dispatch}/>`}
+    </main>
+    <nav className="nav">${TABS.map(([k,l,ic])=>html`<button key=${k} className=${tab===k?'on':''} onClick=${()=>dispatch({type:'TAB',tab:k})} aria-current=${tab===k?'page':undefined}>
+      <${Icon} n=${ic} s=${26}/>${l}${(k==='collect'&&achDot)||(k==='raise'&&qDot)?html`<span className="dot"></span>`:null}
+    </button>`)}</nav>
+    <${ModalLayer} s=${s} dispatch=${dispatch}/>
+    ${confirmNew&&html`<div className="mb"><div className="modal">
+      <div style=${{width:'84px',margin:'0 auto'}}><${CharacterArt} expr="surprised" outfit=${s.character.outfit}/></div>
+      <h2>要重新開始這一局嗎？</h2><p className="why">這局的分數和能力會清除，Mochi 已獲得的經驗與親密度會保留。</p>
+      <div className="mrow"><button className="btn soft" onClick=${()=>setConfirmNew(false)}>繼續這局</button><button className="btn" onClick=${()=>{setConfirmNew(false);dispatch({type:'NEW_GAME'})}}>重新開始</button></div>
+    </div></div>`}
+    ${showHelp&&html`<${Help} close=${closeHelp} outfit=${s.character.outfit}/>`}
+    ${showSet&&html`<${Settings} s=${s} dispatch=${dispatch} importSave=${importSave} close=${()=>setShowSet(false)}/>`}
+    <div className="toasts" aria-live="polite">${toasts.map(t=>html`<div className="toast" key=${t.id}><${Icon} n=${t.icon} s=${30}/>${t.text}</div>`)}</div>
+  </div>`;
+}
+
+/* =========================================================
+   8. 啟動
+   ========================================================= */
+function start(){
+  const local=loadSave();
+  const init=initState(local);init.hadLocal=!!local;
+  ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} init=${init}/>`);
+}
+start();
+// PWA：離線快取
+if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+}
+</script>
+<style>
+.side-m{display:block}
+.gcol .board-wrap,.gcol .items-fold{margin-top:var(--x,0px)}
+/* 可收合的分數列與道具欄（只在手機上收合；電腦版一律展開） */
+.foldbar{display:none}
+.itemrow{display:block}
+.fold-up,.fold-down{display:none}
+.stats .rbtn{width:52px;height:auto;border-radius:18px}
+.foldbody{display:grid;gap:12px}
+@media(max-width:899px){
+ .foldbox:not(.open) .foldbody{display:none}
+ .foldbox:not(.open) .foldbar{display:flex}
+ .foldbody{gap:6px}
+ .foldbar{width:100%;align-items:center;gap:8px;min-height:34px;padding:3px 4px 3px 12px;background:rgba(255,255,255,.82);border-radius:14px;box-shadow:0 2px 8px rgba(214,120,170,.15);font:inherit;color:inherit;text-align:left}
+ .fs{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--ink2)}
+ .fs b{font-size:17px;color:var(--ink)}
+ .fs.best b{color:var(--lav)}
+ .fs.best{margin-right:auto}
+ .fbtn{width:34px;height:28px;border-radius:10px;display:grid;place-items:center;background:#fff4f8;color:var(--pink);font-size:15px;flex:none}
+ .fold-up,.fold-down{display:grid;width:34px;min-width:34px;height:auto;border-radius:12px;color:var(--pink);font-size:15px}
+ .stats{grid-template-columns:1fr 1fr auto auto}
+ .stats .rbtn{width:44px;border-radius:12px}
+ .itemrow{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:5px}
+ .ibar{cursor:pointer}
+ .ilabel{font-size:12px;font-weight:700;color:var(--ink2);flex:none}
+ .iicons{display:flex;gap:6px;flex:1;min-width:0;overflow:hidden}
+ .ii{position:relative;display:inline-flex;align-items:center;gap:1px}
+ .ii i{font-style:normal;font-size:11px;color:var(--pink)}
+ .ii.zero{opacity:.35}
+ .iab{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--lav);font-weight:700;flex:none}
+}
+html{overscroll-behavior-y:none}
+html.lockscroll,html.lockscroll body{overflow:hidden;overscroll-behavior:none;height:100%}
+@media(max-width:899px){
+ .game .hint{display:none}
+ .stage .bubble{height:calc(2 * 1.45em + 14px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .side-m .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .side-m .chip{flex:none}
+ .side-m>.muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+}
+@media(max-width:899px){
+ main{padding:6px 8px calc(80px + env(safe-area-inset-bottom))}
+ .game,.gcol{gap:6px}
+ /* 角色區：大頭照＋一行對話的橫條 */
+ .stage{grid-template-columns:84px minmax(0,1fr);gap:9px;padding:6px 10px 6px 6px;align-items:center;border-radius:18px}
+ .stage .sprite{width:84px;height:92px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#fff0f6,#efe6ff);filter:none;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(214,120,170,.25)}
+ .stage .sprite .charimg,.stage .sprite svg.char{width:150%;max-width:none;margin:-3% 0 0 -25%}
+ .stage .sprite .float-wrap{animation:none}
+ .stage .sprite-shadow{display:none}
+ .stage .bubble{font-size:13px;padding:5px 10px;min-height:0;height:calc(1.4em + 10px);line-height:1.4;-webkit-line-clamp:1;border-radius:12px}
+ .stage .bubble::before{top:9px}
+ .stage .namerow{margin:4px 0 0;gap:6px}
+ .stage .namerow b{font-size:15px}
+ .stage .lv,.stage .tier{font-size:11px;padding:1px 7px}
+ .stage .barlab{display:none}
+ .stage .bar{height:5px;margin-top:4px}
+ /* 分數列與統計 */
+ .stats{gap:6px}
+ .score{padding:2px 10px;border-radius:12px;display:flex;align-items:baseline;justify-content:center;gap:8px}
+ .score span{font-size:11px}
+ .score b{font-size:18px}
+ .stats .icon-btn{border-radius:12px!important}
+ .mini{font-size:11.5px;padding:0;gap:2px 10px}
+ /* 道具欄：只放圖示 */
+ .items{gap:5px}
+ .items .item{min-height:44px;padding:4px 2px;border-radius:12px;justify-content:center}
+ .items .item>span:not(.cnt):not(.free){display:none}
+ .items .item svg,.items .item img{width:28px;height:28px}
+ .items .item .cnt{top:1px;right:3px;font-size:10.5px;padding:1px 5px}
+ .side-m .chip{font-size:12px;padding:2px 8px 2px 3px}
+ /* 底部導覽列縮矮 */
+ .nav{padding:4px;border-radius:22px;bottom:calc(6px + env(safe-area-inset-bottom))}
+ .nav button{min-height:46px;padding:3px 0;font-size:11.5px}
+ .nav button svg{width:22px;height:22px}
+}
+@media(min-width:900px){.side-m{display:none}}
+/* 手機螢幕較高時：Mochi 改成較大的半身像，對話兩行 */
+@media(max-width:899px) and (min-height:740px){
+ .stage{grid-template-columns:96px minmax(0,1fr);padding:6px 12px 6px 6px}
+ .stage .sprite{width:96px;height:112px;border-radius:20px}
+ .stage .sprite .charimg,.stage .sprite svg.char{width:138%;margin:-2% 0 0 -19%}
+ .stage .bubble{-webkit-line-clamp:2;height:calc(2 * 1.4em + 10px)}
+ .stage .bar{height:6px;margin-top:5px}
+}
+@media(max-width:899px) and (min-height:830px){
+ .stage{grid-template-columns:118px minmax(0,1fr)}
+ .stage .sprite{width:118px;height:142px;border-radius:22px}
+ .stage .bubble{font-size:14px}
+ .stage .namerow b{font-size:17px}
+}
+/* 很矮的畫面（例如 Safari 有網址列和工具列時） */
+@media(max-width:899px) and (max-height:640px){
+ .top{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}
+ .top .icon-btn{width:32px;height:32px}
+ .top .pill{font-size:13px}
+ .brand{font-size:16px}
+ main{padding-top:4px}
+ .game,.gcol{gap:5px}
+ .stage{grid-template-columns:70px minmax(0,1fr);padding:4px 8px 4px 4px}
+ .stage .sprite{width:70px;height:76px;border-radius:16px}
+ .stage .bubble{font-size:12.5px;padding:4px 9px;height:calc(1.4em + 8px)}
+ .stage .namerow{margin-top:3px}
+ .stage .tier{display:none}
+ .foldbar{min-height:30px}
+ .fs b{font-size:15px}
+ .nav button{min-height:42px;font-size:11px}
+}
+</style>
+</body>
+</html>

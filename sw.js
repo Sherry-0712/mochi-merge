@@ -1,0 +1,118 @@
+// Mochi & Merge 離線快取
+// 之後更新遊戲內容時，把 VERSION 數字加 1，玩家下次打開就會拿到新版
+const VERSION='mochi-merge-v1';
+const PRECACHE=[
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'vendor/react.production.min.js',
+  'vendor/react-dom.production.min.js',
+  'vendor/htm.umd.js',
+  'icons/apple-touch-icon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'assets/furn_bed_basic.webp',
+  'assets/furn_bed_canopy.webp',
+  'assets/furn_bed_cloud.webp',
+  'assets/furn_chair_bunny.webp',
+  'assets/furn_chair_stool.webp',
+  'assets/furn_deco_bear.webp',
+  'assets/furn_deco_cake.webp',
+  'assets/furn_deco_garland.webp',
+  'assets/furn_deco_plant.webp',
+  'assets/furn_desk_basic.webp',
+  'assets/furn_desk_white.webp',
+  'assets/furn_window_day.webp',
+  'assets/furn_window_night.webp',
+  'assets/furn_window_sakura.webp',
+  'assets/icon_coin.webp',
+  'assets/icon_heart.webp',
+  'assets/icon_shard.webp',
+  'assets/icon_xp.webp',
+  'assets/item_clover.webp',
+  'assets/item_coinbag.webp',
+  'assets/item_converter.webp',
+  'assets/item_eraser.webp',
+  'assets/item_hourglass.webp',
+  'assets/item_potion.webp',
+  'assets/mochi_casual_excited.webp',
+  'assets/mochi_casual_happy.webp',
+  'assets/mochi_casual_idle.webp',
+  'assets/mochi_casual_love.webp',
+  'assets/mochi_casual_sad.webp',
+  'assets/mochi_casual_sleepy.webp',
+  'assets/mochi_casual_surprised.webp',
+  'assets/mochi_maid_excited.webp',
+  'assets/mochi_maid_happy.webp',
+  'assets/mochi_maid_idle.webp',
+  'assets/mochi_maid_love.webp',
+  'assets/mochi_maid_sad.webp',
+  'assets/mochi_maid_sleepy.webp',
+  'assets/mochi_maid_surprised.webp',
+  'assets/mochi_pajama_excited.webp',
+  'assets/mochi_pajama_happy.webp',
+  'assets/mochi_pajama_idle.webp',
+  'assets/mochi_pajama_love.webp',
+  'assets/mochi_pajama_sad.webp',
+  'assets/mochi_pajama_sleepy.webp',
+  'assets/mochi_pajama_surprised.webp',
+  'assets/mochi_pink_excited.webp',
+  'assets/mochi_pink_happy.webp',
+  'assets/mochi_pink_idle.webp',
+  'assets/mochi_pink_love.webp',
+  'assets/mochi_pink_sad.webp',
+  'assets/mochi_pink_sleepy.webp',
+  'assets/mochi_pink_surprised.webp',
+  'assets/mochi_school_excited.webp',
+  'assets/mochi_school_happy.webp',
+  'assets/mochi_school_idle.webp',
+  'assets/mochi_school_love.webp',
+  'assets/mochi_school_sad.webp',
+  'assets/mochi_school_sleepy.webp',
+  'assets/mochi_school_surprised.webp',
+  'assets/mochi_starlight_excited.webp',
+  'assets/mochi_starlight_happy.webp',
+  'assets/mochi_starlight_idle.webp',
+  'assets/mochi_starlight_love.webp',
+  'assets/mochi_starlight_sad.webp',
+  'assets/mochi_starlight_sleepy.webp',
+  'assets/mochi_starlight_surprised.webp',
+  'assets/mochi_swim_excited.webp',
+  'assets/mochi_swim_happy.webp',
+  'assets/mochi_swim_idle.webp',
+  'assets/mochi_swim_love.webp',
+  'assets/mochi_swim_sad.webp',
+  'assets/mochi_swim_sleepy.webp',
+  'assets/mochi_swim_surprised.webp',
+  'assets/mochi_winter_excited.webp',
+  'assets/mochi_winter_happy.webp',
+  'assets/mochi_winter_idle.webp',
+  'assets/mochi_winter_love.webp',
+  'assets/mochi_winter_sad.webp',
+  'assets/mochi_winter_sleepy.webp',
+  'assets/mochi_winter_surprised.webp',
+  'assets/reward_chest.webp',
+  'assets/reward_crown.webp',
+  'assets/reward_gift.webp',
+  'assets/room_base.webp'
+];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const req=e.request;if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  // 網頁本身：先用網路拿最新版，沒網路時用快取
+  if(req.mode==='navigate'){
+    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VERSION).then(c=>c.put('index.html',cp));return r}).catch(()=>caches.match('index.html')));
+    return;
+  }
+  // 圖片、程式庫、字型：先用快取，沒有再上網拿並存起來
+  if(url.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){
+    e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(VERSION).then(c=>c.put(req,cp))}return r})));
+  }
+});
